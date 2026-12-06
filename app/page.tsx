@@ -1,69 +1,112 @@
-import Image from "next/image";
+import Link from "next/link";
+import { HeroScene, PlanetScene } from "@/components/HeroScene";
+import { IntakeForm } from "@/components/IntakeForm";
+
+const FEATURES = [
+  {
+    icon: "0→1",
+    title: "Zero to One",
+    text: "Start from nothing. Learn the foundations and finish with your first small, working result.",
+  },
+  {
+    icon: "1→10",
+    title: "One to Ten",
+    text: "Already know the basics? Build real projects with the standard tools and methods.",
+  },
+  {
+    icon: "10→100",
+    title: "Ten to Hundred",
+    text: "Go deep: advanced topics, trade-offs and real-world practice on the way to mastery.",
+  },
+  {
+    icon: "WEB",
+    title: "Built from the live web",
+    text: "Every course is researched when you ask, so new technologies are covered while they are still new.",
+  },
+  {
+    icon: "QUIZ",
+    title: "Starts where you are",
+    text: "A short quiz places you at the right level, and you can always change it yourself.",
+  },
+  {
+    icon: "PDF",
+    title: "Yours to keep",
+    text: "Read the course on the page, then download it as a PDF with every resource link inside.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <>
+      {/* Hero */}
+      <section className="relative isolate min-h-[620px] overflow-hidden">
+        <HeroScene />
+        <div className="relative mx-auto flex min-h-[620px] max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
+          <p className="eyebrow">Any subject. Any level.</p>
+          <h1 className="display mt-3 text-5xl sm:text-6xl">
+            Learn beyond
+            <br />
+            the textbook
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="muted mt-4 max-w-md">
+            Say what you want to learn and what you want to be able to do. IN-LEARN builds your
+            course from current sources on the web.
+          </p>
+          <div className="mt-6 flex gap-3">
+            <Link href="/#start" className="btn">
+              Build my course
+            </Link>
+            <Link href="/#how" className="btn btn-ghost">
+              Learn more
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="how" className="mx-auto max-w-6xl scroll-mt-8 px-5 py-20">
+        <div className="text-center">
+          <p className="eyebrow">How IN-LEARN works</p>
+          <h2 className="display mt-2 text-3xl sm:text-4xl">Experience the extraordinary</h2>
+        </div>
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="glass p-5">
+              <div className="display mb-3 inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--panel-border)] bg-[rgba(123,108,240,0.25)] px-2 text-sm tracking-wider">
+                {f.icon}
+              </div>
+              <h3 className="display text-lg tracking-wider">{f.title}</h3>
+              <p className="muted mt-2 text-sm">{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* See more */}
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 md:grid-cols-2">
+        <div>
+          <p className="eyebrow">Radical learning</p>
+          <h2 className="display mt-2 text-3xl sm:text-4xl">See more than a syllabus shows</h2>
+          <p className="muted mt-4 max-w-md">
+            Each part ends with a capstone that fits your subject: a project to build, a case study,
+            an experiment, an essay. You finish with something you made, not just something you read.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="flex justify-center">
+          <PlanetScene />
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Start */}
+      <section id="start" className="mx-auto max-w-2xl scroll-mt-8 px-5 py-20">
+        <div className="mb-6 text-center">
+          <p className="eyebrow">Step one</p>
+          <h2 className="display mt-2 text-3xl sm:text-4xl">Tell us what you want to learn</h2>
+        </div>
+        <div className="glass p-6 sm:p-8">
+          <IntakeForm />
+        </div>
+      </section>
+    </>
   );
 }
