@@ -96,6 +96,18 @@ The hero text was tall enough on phones to push the street, pole and boy below t
 are inside the viewport and the paragraph stays clear of the pole. The boy walks in from the right and stops at the pole on
 screen at those sizes.
 
+## 8. The boy walks down the page as you scroll
+New `components/ScrollBoy.tsx`, mounted in `app/page.tsx`.
+- On the first scroll he hops off the street (crouch, spring with the lantern raised, squash on landing) and
+  becomes a small fixed figure that follows the scroll.
+- Scroll and he walks; stop and he eases to a standing pose and looks about; scroll up and he walks back,
+  turning to face the way he goes. The walk cycle is driven by distance walked, so his legs stop when he does.
+- His route changes down the page: a zigzag across the feature cards, an S-wave through the capstone section,
+  three hops side to side, then he rests in the right gutter beside the form (`ROUTE` in the file).
+- Back at the top he lands exactly on the street spot and the original boy takes over again.
+- Click-through: the figure has `pointer-events: none`. He ignores the OS reduced-motion setting, like the intro.
+- Checked in headless Chrome at 1440x900 and 390x844.
+
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
   switch to the already-installed `@upstash/ratelimit`.

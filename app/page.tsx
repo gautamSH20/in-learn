@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroScene, WindowScene } from "@/components/HeroScene";
 import { HeroEnter } from "@/components/HeroEnter";
+import { ScrollBoy } from "@/components/ScrollBoy";
 import { IntakeForm } from "@/components/IntakeForm";
 
 const FEATURES = [
@@ -39,6 +40,7 @@ const FEATURES = [
 export default function Home() {
   return (
     <>
+      <ScrollBoy />
       {/* Hide the page before first paint so the landing intro starts dark (not for reduced motion). */}
       {/* Hero: a brick alley. The wall and floor are CSS; the lamp and the boy are the SVG. */}
       <section className="alley relative isolate -mt-20 flex min-h-[max(94svh,680px)] flex-col overflow-hidden bg-[#07060b]">
