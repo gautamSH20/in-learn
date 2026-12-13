@@ -46,20 +46,20 @@ export default function Home() {
         {/* The wall ends just under the buttons; the street starts there and the lamp stands on it. */}
         <div className="alley-wall relative">
           <HeroScene />
-        <HeroEnter className="relative z-30 mx-auto flex max-w-6xl flex-col justify-start px-5 pt-28 pb-10 sm:pt-36">
+        <HeroEnter className="relative z-30 mx-auto flex max-w-6xl flex-col justify-start px-5 pt-24 pb-6 sm:pt-36 sm:pb-10">
           <p data-enter className="eyebrow">
             AI course builder · any subject, any level
           </p>
-          <h1 data-enter className="block3d mt-3 mb-16 text-[clamp(2.8rem,7vw,6.8rem)]">
+          <h1 data-enter className="block3d mt-3 mb-12 text-[clamp(2.8rem,7vw,6.8rem)] sm:mb-16">
             Learn beyond
             <br />
             the textbook
           </h1>
-          <p data-enter className="wall-copy max-w-[14rem] sm:max-w-[min(28rem,48vw)]">
+          <p data-enter className="wall-copy max-w-[14.5rem] text-sm sm:max-w-[min(28rem,48vw)] sm:text-base">
             Say what you want to learn and build. A 6-question quiz sets your level, then IN-LEARN
             writes your course from current sources on the web.
           </p>
-          <div data-enter className="mt-6 flex flex-col items-start gap-3 sm:flex-row">
+          <div data-enter className="hero-actions mt-4 flex flex-col items-start gap-2 sm:mt-6 sm:flex-row sm:gap-3">
             <Link href="/#start" className="btn">
               Build my course
             </Link>

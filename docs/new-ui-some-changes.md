@@ -89,6 +89,13 @@ Fixes from review:
 - The intro's "hide the page" script moved from the page into the root layout `<head>` (home page only), which removes React's
   "script tag while rendering" dev warning.
 
+## 7. Mobile: whole scene on the first screen
+The hero text was tall enough on phones to push the street, pole and boy below the fold. Mobile spacing is now compact
+(tighter top/bottom padding, `mb-12` under the headline, 14px paragraph in a 14.5rem column, small stacked buttons via
+`.hero-actions`). Measured in Chrome at 360x640, 390x667, 390x844, 412x915, 640x900 and 734x885: the lamp's top and bottom
+are inside the viewport and the paragraph stays clear of the pole. The boy walks in from the right and stops at the pole on
+screen at those sizes.
+
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
   switch to the already-installed `@upstash/ratelimit`.
