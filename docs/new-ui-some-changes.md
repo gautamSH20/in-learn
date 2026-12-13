@@ -96,7 +96,8 @@ The hero text was tall enough on phones to push the street, pole and boy below t
 are inside the viewport and the paragraph stays clear of the pole. The boy walks in from the right and stops at the pole on
 screen at those sizes.
 
-## 8. The boy visits checkpoints as you scroll
+## 8. The boy visits checkpoints as you scroll (switched off for now)
+Not mounted in `app/page.tsx` at the moment; the component is kept. To bring it back, add `<ScrollBoy />` again.
 `components/ScrollBoy.tsx` (mounted in `app/page.tsx`). His size is unchanged (1.1 desktop, 0.8 mobile).
 - On the first scroll he hops off the street (crouch, spring with the lantern raised, squash on landing).
 - **Checkpoint 1, "How it works":** he floats to the left of the section, turns to face it, and stays while it is on screen.
