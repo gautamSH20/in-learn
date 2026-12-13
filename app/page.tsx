@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeroScene, PlanetScene } from "@/components/HeroScene";
+import { HeroEnter } from "@/components/HeroEnter";
 import { IntakeForm } from "@/components/IntakeForm";
 
 const FEATURES = [
@@ -41,18 +42,18 @@ export default function Home() {
       {/* Hero */}
       <section className="relative isolate min-h-[620px] overflow-hidden">
         <HeroScene />
-        <div className="relative mx-auto flex min-h-[620px] max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
-          <p className="eyebrow">Any subject. Any level.</p>
-          <h1 className="display mt-3 text-5xl sm:text-6xl">
+        <HeroEnter className="relative mx-auto flex min-h-[620px] max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
+          <p data-enter className="eyebrow">Any subject. Any level.</p>
+          <h1 data-enter className="display mt-3 text-5xl sm:text-6xl">
             Learn beyond
             <br />
             the textbook
           </h1>
-          <p className="muted mt-4 max-w-md">
+          <p data-enter className="muted mt-4 max-w-md">
             Say what you want to learn and what you want to be able to do. IN-LEARN builds your
             course from current sources on the web.
           </p>
-          <div className="mt-6 flex gap-3">
+          <div data-enter className="mt-6 flex gap-3">
             <Link href="/#start" className="btn">
               Build my course
             </Link>
@@ -60,7 +61,7 @@ export default function Home() {
               Learn more
             </Link>
           </div>
-        </div>
+        </HeroEnter>
       </section>
 
       {/* Features */}
@@ -71,8 +72,8 @@ export default function Home() {
         </div>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
-            <div key={f.title} className="glass p-5">
-              <div className="display mb-3 inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--panel-border)] bg-[rgba(123,108,240,0.25)] px-2 text-sm tracking-wider">
+            <div key={f.title} className="glass lift p-5">
+              <div className="display mb-3 inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--panel-border)] bg-[rgba(20,184,166,0.25)] px-2 text-sm tracking-wider">
                 {f.icon}
               </div>
               <h3 className="display text-lg tracking-wider">{f.title}</h3>

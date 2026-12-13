@@ -14,6 +14,7 @@ const KEYS = {
   quiz: "inlearn:quiz",
   request: "inlearn:request",
   course: "inlearn:course",
+  checks: "inlearn:checks",
 } as const;
 
 function read<T>(key: string, schema: z.ZodType<T>): T | null {
@@ -69,3 +70,9 @@ export type SavedCourse = {
 export const loadCourse = (): SavedCourse | null => read(KEYS.course, SavedCourseSchema);
 export const saveCourse = (v: SavedCourse) => write(KEYS.course, v);
 export const clearCourse = () => remove(KEYS.course);
+
+// Which capstone checklist boxes the learner has ticked, keyed "part-item".
+const ChecksSchema = z.record(z.string(), z.boolean());
+export const loadChecks = () => read(KEYS.checks, ChecksSchema) ?? {};
+export const saveChecks = (v: Record<string, boolean>) => write(KEYS.checks, v);
+export const clearChecks = () => remove(KEYS.checks);

@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { clearCourse, clearRequest, saveIntake, saveQuiz } from "@/lib/storage";
+import { useEffect, useRef, useState } from "react";
+import { clearChecks, clearCourse, clearRequest, saveIntake, saveQuiz } from "@/lib/storage";
 
 const field = "field";
 
@@ -15,8 +15,25 @@ export function IntakeForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // A ref flips synchronously, so a fast double-click can never send two requests.
+  const inFlight = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const unmounted = useRef(false);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
+      abortRef.current?.abort();
+    };
+  }, []);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 60_000);
     setError(null);
     setLoading(true);
     const intake = { topic, goal, hoursPerWeek, weeks };
@@ -25,6 +42,7 @@ export function IntakeForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(intake),
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -37,13 +55,19 @@ export function IntakeForm() {
       }
       // A new learner journey replaces any course kept in this browser.
       clearCourse();
+      clearChecks();
       clearRequest();
       saveIntake(intake);
       saveQuiz(data.questions);
       router.push("/quiz");
     } catch {
-      setError("Could not reach the server. Check your connection and try again.");
+      // Leaving the page aborts silently; a timeout or network failure shows the error.
+      if (!unmounted.current) {
+        setError("Could not reach the server. Check your connection and try again.");
+      }
     } finally {
+      clearTimeout(timeout);
+      inFlight.current = false;
       setLoading(false);
     }
   }
