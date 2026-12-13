@@ -89,7 +89,7 @@ export function IntakeForm() {
 
       <label className="block space-y-1">
         <span className="eyebrow">What do you want to be able to do or build?</span>
-        <textarea
+        <textarea data-lenis-prevent
           className={field}
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
