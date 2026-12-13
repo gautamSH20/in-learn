@@ -39,10 +39,18 @@ const FEATURES = [
 export default function Home() {
   return (
     <>
+      {/* Hide the page before first paint so the landing intro starts dark (not for reduced motion). */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            'if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-intro","run")',
+        }}
+      />
       {/* Hero */}
-      <section className="relative isolate min-h-[620px] overflow-hidden">
+      <section className="relative isolate min-h-[760px] sm:min-h-[620px] overflow-hidden">
+        <div aria-hidden="true" className="intro-night" />
         <HeroScene />
-        <HeroEnter className="relative mx-auto flex min-h-[620px] max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
+        <HeroEnter className="relative mx-auto flex min-h-[760px] sm:min-h-[620px] max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
           <p data-enter className="eyebrow">Any subject. Any level.</p>
           <h1 data-enter className="display mt-3 text-5xl sm:text-6xl">
             Learn beyond
@@ -64,6 +72,7 @@ export default function Home() {
         </HeroEnter>
       </section>
 
+      <div className="intro-rest intro-hide">
       {/* Features */}
       <section id="how" className="mx-auto max-w-6xl scroll-mt-8 px-5 py-20">
         <div className="text-center">
@@ -108,6 +117,7 @@ export default function Home() {
           <IntakeForm />
         </div>
       </section>
+      </div>
     </>
   );
 }

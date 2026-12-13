@@ -35,6 +35,22 @@ submits, orphaned requests and write storms:
   modules are collapsible (`<details>`, first one open) with a status label; capstone checklist
   ticks are now saved in localStorage (`inlearn:checks`) and cleared when a new journey starts.
 
+## 4. Landing intro: the lamp (`components/HeroEnter.tsx`, `components/HeroScene.tsx`)
+The page starts dark. The moon and shooting star are gone; the lamp (now 1.8x bigger) is the only light.
+1. A child silhouette walks in from the right edge (leg/arm swing, body bob).
+2. It stops, winds up and kicks the lamp post; the post shakes.
+3. The lamp flickers, then settles into a steady glow.
+4. The light spreads out: a growing circle centred on the lamp lifts the darkness from the scene, reveals
+   the headline and buttons, then the header, the sections below and the footer fade in.
+- Works on phones: the scene is anchored to the right edge so the lamp stays in view, and sits under the
+  text with a feathered top edge.
+- Plays on a full page load; coming back to `/` inside the app does not replay it.
+- Scroll is locked while it plays (about 9 s).
+- `prefers-reduced-motion` (or no JS) shows the finished, lit scene instantly. On Windows, turning off
+  "Animation effects" counts as reduced motion, so the intro will not play there.
+- Mechanism: `html[data-intro="run"]` hides the page (rules in `globals.css`); the GSAP timeline runs
+  and finishes by setting `data-intro="done"`. An inline script in `app/page.tsx` sets `run` before first paint.
+
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
   switch to the already-installed `@upstash/ratelimit`.

@@ -23,10 +23,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${body.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <StarParallax />
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+        <header className="intro-hide mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
           <Link href="/" className="display text-xl tracking-[0.25em]">
             IN-LEARN
           </Link>
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </nav>
         </header>
         <div className="flex-1">{children}</div>
-        <footer className="muted mx-auto w-full max-w-6xl px-5 py-8 text-sm">
+        <footer className="intro-hide muted mx-auto w-full max-w-6xl px-5 py-8 text-sm">
           <span className="display tracking-[0.25em] text-white/80">IN-LEARN</span>
           <span className="ml-3">Learn anything, from zero to expert.</span>
         </footer>
