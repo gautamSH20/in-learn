@@ -9,8 +9,8 @@ export function HeroScene() {
     <svg
       aria-hidden="true"
       viewBox="0 0 1000 600"
-      className="hero-svg absolute bottom-0 left-1/2 -translate-x-1/2 overflow-visible"
-      style={{ height: "var(--sh)", aspectRatio: "1000 / 600" }}
+      className="hero-svg absolute left-1/2 z-20 -translate-x-1/2 overflow-visible"
+      style={{ height: "var(--sh)", aspectRatio: "1000 / 600", bottom: "calc(var(--sh) * -0.2167)" }}
     >
       <defs>
         <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
@@ -31,22 +31,22 @@ export function HeroScene() {
 
       {/* Light from the lamp: halo on the wall, a wet pool on the floor, the lit bulb. */}
       <g className="intro-light">
-        <circle cx="560" cy="205" r="380" fill="url(#lampGlow)" />
-        <ellipse cx="560" cy="520" rx="230" ry="20" fill="url(#groundPool)" />
-        <circle className="intro-lamp-head" cx="560" cy="198" r="12" fill="#fff4c4" />
+        <circle cx="650" cy="205" r="380" fill="url(#lampGlow)" />
+        <ellipse cx="650" cy="520" rx="230" ry="20" fill="url(#groundPool)" />
+        <circle className="intro-lamp-head" cx="650" cy="198" r="12" fill="#fff4c4" />
       </g>
 
       {/* Lamp post. HeroEnter shakes it when the boy kicks it. */}
       <g className="intro-lamp">
         <g className="intro-sil">
-          <rect x="556" y="212" width="8" height="298" />
-          <rect x="546" y="203" width="28" height="11" rx="4" />
-          <rect x="550" y="498" width="20" height="12" rx="2" />
+          <rect x="646" y="212" width="8" height="298" />
+          <rect x="636" y="203" width="28" height="11" rx="4" />
+          <rect x="640" y="498" width="20" height="12" rx="2" />
         </g>
       </g>
 
       {/* The boy, facing left, lantern in his front hand. */}
-      <g className="intro-child" transform="translate(602 510)">
+      <g className="intro-child" transform="translate(692 510)">
         <g transform="scale(1.5)">
           <g className="intro-sil">
             <g className="c-arm-b" transform="translate(0 -50)">

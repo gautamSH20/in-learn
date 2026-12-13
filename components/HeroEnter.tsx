@@ -83,7 +83,7 @@ export function HeroEnter({ className, children }: { className?: string; childre
     pt.y = 0;
     const edge = pt.matrixTransform(svg.getScreenCTM()!.inverse()).x;
     const startX = Math.max(edge, 700) + 70;
-    const stopX = 602;
+    const stopX = 692;
 
     const ctx = gsap.context(() => {
       const pivot = { transformOrigin: "50% 0%" };
@@ -92,13 +92,19 @@ export function HeroEnter({ className, children }: { className?: string; childre
       gsap.set(child, { x: startX, autoAlpha: 1 });
       gsap.set(light, { opacity: 0 });
 
-      // Walk cycle: legs and back arm swing in opposition, the body bobs.
-      const walk = [
-        gsap.fromTo(legB, { rotation: -26 }, { rotation: 26, duration: 0.28, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }),
-        gsap.fromTo(legF, { rotation: 26 }, { rotation: -26, duration: 0.28, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }),
-        gsap.fromTo(armB, { rotation: 22 }, { rotation: -22, duration: 0.28, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }),
-        gsap.fromTo(body, { y: 0 }, { y: -1.6, duration: 0.14, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }),
-      ];
+      // Walk cycle, driven by distance walked (not by time) so the legs slow down and stop exactly
+      // when he does. One full stride every STRIDE drawing units.
+      // A whole number of strides, so his legs are together exactly when he arrives.
+      const STRIDE = Math.abs(startX - stopX) / Math.max(1, Math.round(Math.abs(startX - stopX) / 46));
+      const swing = () => {
+        const walked = startX - (gsap.getProperty(child, "x") as number);
+        const ph = (walked / STRIDE) * Math.PI * 2;
+        const w = Math.sin(ph);
+        gsap.set(legB, { rotation: 26 * w });
+        gsap.set(legF, { rotation: -26 * w });
+        gsap.set(armB, { rotation: -22 * w });
+        gsap.set(body, { y: -1.6 * Math.abs(Math.cos(ph)) });
+      };
 
       // L.v: lamp brightness (flickers). L.g: how far its light has spread. N: the lantern.
       const L = { v: 0, g: 0 };
@@ -120,7 +126,6 @@ export function HeroEnter({ className, children }: { className?: string; childre
       const finish = () => {
         breath.kill();
         gsap.ticker.remove(follow);
-        walk.forEach((t) => t.kill());
         set("done");
         played = true;
       };
@@ -146,11 +151,10 @@ export function HeroEnter({ className, children }: { className?: string; childre
       )
         // 2. The boy walks in, lantern first.
         .to(N, { base: 1, duration: 1.1, ease: "sine.inOut", onUpdate: apply }, 1.7)
-        .add(() => walk.forEach((t) => t.play()), 1.7)
-        .to(child, { x: stopX, duration: Math.max(3, dist / 140), ease: "power1.out" }, 1.7)
-        .add(() => walk.forEach((t) => t.pause()))
-        .to([legB, legF, armB], { rotation: 0, duration: 0.25 }, ">")
-        .to(body, { y: 0, duration: 0.2 }, "<")
+        .to(child, { x: stopX, duration: Math.max(3.4, dist / 120), ease: "sine.out", onUpdate: swing }, 1.7)
+        // settle into a standing pose (a quick weight shift, no extra steps)
+        .to([legB, legF, armB], { rotation: 0, duration: 0.3, ease: "power2.out" }, ">")
+        .to(body, { y: 0, duration: 0.3, ease: "power2.out" }, "<")
         // 3. He looks up at the lamp, then at the post...
         .to(noddle, { rotation: 18, duration: 0.8, ease: "sine.inOut" }, ">+0.35")
         .to(noddle, { rotation: 0, duration: 0.55, ease: "sine.inOut" }, ">+0.6")
@@ -168,7 +172,7 @@ export function HeroEnter({ className, children }: { className?: string; childre
               { rotation: -0.5, duration: 0.1 },
               { rotation: 0, duration: 0.14 },
             ],
-            svgOrigin: "560 510",
+            svgOrigin: "650 510",
             ease: "sine.inOut",
           },
           "hit",

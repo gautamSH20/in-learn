@@ -77,6 +77,18 @@ Fixes from review:
   "Experience the extraordinary" -> "From quiz to finished course"; "See more than a syllabus shows" -> "A capstone in every part".
 - Warmer ink/muted colours (the old blue-grey read periwinkle).
 
+## 6. Street under the buttons, mobile scene, walk fix
+- **Street raised:** the ground now starts just below the "Build my course" / "See how it works" buttons (the wall is the
+  text block's own background; the floor fills the rest). The lamp moved right (x 560 -> 650 in the drawing) so the raised
+  pole clears the headline.
+- **Mobile (<640px):** smaller scene (`--sh: 340px`), buttons stacked, paragraph narrowed to 14rem, so the pole and boy sit
+  to the right of the text and never cross it.
+- **Walk fix:** the boy kept stepping after he slowed. The leg swing is now driven by distance walked (not time) over a whole
+  number of strides, so his legs are together exactly when he reaches the pole. Verified in Chrome by sampling his position
+  and leg angle every 80 ms: legs = 0 deg at the same moment x stops, desktop and phone.
+- The intro's "hide the page" script moved from the page into the root layout `<head>` (home page only), which removes React's
+  "script tag while rendering" dev warning.
+
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
   switch to the already-installed `@upstash/ratelimit`.

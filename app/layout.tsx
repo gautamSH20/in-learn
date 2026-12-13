@@ -23,6 +23,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${body.variable} ${display.variable} h-full antialiased`}>
+      <head>
+        {/* Home page only: hide the page before first paint so the landing intro starts in the dark. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'if(location.pathname==="/")document.documentElement.setAttribute("data-intro","run")',
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         <div aria-hidden="true" className="intro-night" />
         {/* Sits over the hero on the home page (the hero slides up under it), so there is no flat band. */}

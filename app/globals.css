@@ -173,7 +173,7 @@ a:focus-visible {
    masks: one around the lamp, one around the boy's lantern. While html[data-intro="run"] the page is
    black; HeroEnter plays the timeline and sets data-intro="done". Without JS the finished scene shows. */
 .alley {
-  --sh: 440px; /* height of the lamp/boy illustration */
+  --sh: 340px; /* height of the lamp/boy illustration (smaller on phones) */
   background: #000;
 }
 @media (min-width: 640px) {
@@ -187,7 +187,7 @@ a:focus-visible {
   background-size: 72px 36px;
 }
 .alley-floor {
-  height: calc(var(--sh) * 0.2167);
+  min-height: calc(var(--sh) * 0.2167);
   background: linear-gradient(180deg, #17121d 0%, #07060b 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
@@ -199,7 +199,7 @@ a:focus-visible {
   pointer-events: none;
   --lv: 1;
   --lr: 1600px;
-  --lx: 58%;
+  --lx: 66%;
   --ly: 35%;
   --nv: 0;
   --nr: 0px;

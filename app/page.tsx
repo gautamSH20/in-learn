@@ -40,19 +40,13 @@ export default function Home() {
   return (
     <>
       {/* Hide the page before first paint so the landing intro starts dark (not for reduced motion). */}
-      {/* Set before first paint so the landing intro starts in the dark. */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: 'document.documentElement.setAttribute("data-intro","run")',
-        }}
-      />
       {/* Hero: a brick alley. The wall and floor are CSS; the lamp and the boy are the SVG. */}
-      <section className="alley relative isolate -mt-20 min-h-[max(100svh,780px)] overflow-hidden sm:min-h-[max(100svh,680px)]">
-        <div aria-hidden="true" className="alley-wall absolute inset-0" />
-        <div aria-hidden="true" className="alley-floor absolute inset-x-0 bottom-0" />
-        <div aria-hidden="true" className="intro-dark" />
-        <HeroScene />
-        <HeroEnter className="relative mx-auto flex max-w-6xl flex-col justify-start px-5 pt-28 pb-[calc(var(--sh)*0.2167+2.5rem)] sm:pt-36">
+      <section className="alley relative isolate -mt-20 flex min-h-[max(94svh,680px)] flex-col overflow-hidden bg-[#07060b]">
+        <div aria-hidden="true" className="intro-dark z-10" />
+        {/* The wall ends just under the buttons; the street starts there and the lamp stands on it. */}
+        <div className="alley-wall relative">
+          <HeroScene />
+        <HeroEnter className="relative z-30 mx-auto flex max-w-6xl flex-col justify-start px-5 pt-28 pb-10 sm:pt-36">
           <p data-enter className="eyebrow">
             AI course builder · any subject, any level
           </p>
@@ -61,11 +55,11 @@ export default function Home() {
             <br />
             the textbook
           </h1>
-          <p data-enter className="wall-copy max-w-md">
+          <p data-enter className="wall-copy max-w-[14rem] sm:max-w-[min(28rem,48vw)]">
             Say what you want to learn and build. A 6-question quiz sets your level, then IN-LEARN
             writes your course from current sources on the web.
           </p>
-          <div data-enter className="mt-6 flex gap-3">
+          <div data-enter className="mt-6 flex flex-col items-start gap-3 sm:flex-row">
             <Link href="/#start" className="btn">
               Build my course
             </Link>
@@ -74,6 +68,8 @@ export default function Home() {
             </Link>
           </div>
         </HeroEnter>
+        </div>
+        <div aria-hidden="true" className="alley-floor flex-1" />
       </section>
 
       <div className="intro-rest intro-hide">
