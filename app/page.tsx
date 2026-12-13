@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HeroScene, WindowScene } from "@/components/HeroScene";
 import { HeroEnter } from "@/components/HeroEnter";
 import { ScrollBoy } from "@/components/ScrollBoy";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { IntakeForm } from "@/components/IntakeForm";
 
 const FEATURES = [
@@ -40,6 +41,7 @@ const FEATURES = [
 export default function Home() {
   return (
     <>
+      <SmoothScroll />
       <ScrollBoy />
       {/* Hide the page before first paint so the landing intro starts dark (not for reduced motion). */}
       {/* Hero: a brick alley. The wall and floor are CSS; the lamp and the boy are the SVG. */}
@@ -95,7 +97,7 @@ export default function Home() {
       </section>
 
       {/* See more */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 md:grid-cols-2">
+      <section id="finish" className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 md:grid-cols-2">
         <div>
           <p className="eyebrow">What you finish with</p>
           <h2 className="display mt-2 text-3xl sm:text-4xl">A capstone in every part</h2>

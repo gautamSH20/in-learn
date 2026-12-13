@@ -96,17 +96,25 @@ The hero text was tall enough on phones to push the street, pole and boy below t
 are inside the viewport and the paragraph stays clear of the pole. The boy walks in from the right and stops at the pole on
 screen at those sizes.
 
-## 8. The boy walks down the page as you scroll
-New `components/ScrollBoy.tsx`, mounted in `app/page.tsx`.
-- On the first scroll he hops off the street (crouch, spring with the lantern raised, squash on landing) and
-  becomes a small fixed figure that follows the scroll.
-- Scroll and he walks; stop and he eases to a standing pose and looks about; scroll up and he walks back,
-  turning to face the way he goes. The walk cycle is driven by distance walked, so his legs stop when he does.
-- His route changes down the page: a zigzag across the feature cards, an S-wave through the capstone section,
-  three hops side to side, then he rests in the right gutter beside the form (`ROUTE` in the file).
-- Back at the top he lands exactly on the street spot and the original boy takes over again.
-- Click-through: the figure has `pointer-events: none`. He ignores the OS reduced-motion setting, like the intro.
-- Checked in headless Chrome at 1440x900 and 390x844.
+## 8. The boy visits checkpoints as you scroll
+`components/ScrollBoy.tsx` (mounted in `app/page.tsx`). His size is unchanged (1.1 desktop, 0.8 mobile).
+- On the first scroll he hops off the street (crouch, spring with the lantern raised, squash on landing).
+- **Checkpoint 1, "How it works":** he floats to the left of the section, turns to face it, and stays while it is on screen.
+- **Checkpoint 2, "What you finish with":** he glides there and hangs around, strolling slowly along the lower screen.
+- **Checkpoint 3, "Start here":** he walks to the form card, sits on its top edge with his legs swinging, and stays on the card.
+- Checkpoints are measured from the real sections (`#how`, `#finish`, `#start .glass`), so they hold at any size.
+  Scroll back up and he retraces the path; at the top the original boy takes over again.
+- The walk cycle is driven by distance walked, so his legs stop when he does. The seated pose blends in smoothly.
+- `pointer-events: none`; ignores the OS reduced-motion setting, like the intro.
+- Fixed while testing: GSAP measures `transformOrigin` on an SVG group from its bounding box, which shifted him
+  sideways when he turned; the flip and squash use `svgOrigin: "0 0"` (his feet) instead.
+
+## 9. Smooth scrolling (Lenis)
+`components/SmoothScroll.tsx`, mounted on the home page. Lenis eases the wheel (`lerp: 0.1`) on top of native
+scrolling, driven by `gsap.ticker` with `lagSmoothing(0)`, and `anchors: true` makes the in-page links glide.
+It is paused during the intro, touch keeps native scrolling, and the form textarea has `data-lenis-prevent`.
+Why: the boy is scroll-linked; a wheel moves the scroll in 100px steps, and an eased scroll keeps him continuous.
+To remove it, delete the component and its line in `app/page.tsx`.
 
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;

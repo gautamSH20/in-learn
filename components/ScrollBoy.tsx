@@ -4,57 +4,21 @@ import { gsap } from "gsap";
 import { useEffect, useRef } from "react";
 
 /**
- * The boy from the landing scene, as a scroll companion.
- *  - The first time the page scrolls he hops off the street (lantern raised) and starts to walk down the page.
- *  - He is driven by scroll position: scroll and he walks, stop and he settles into a standing pose, scroll
- *    back up and he walks back (turning to face the way he goes).
- *  - His route changes as you go: a zigzag across the cards, a wave, then three hops side to side, then
- *    he settles in the middle by the form.
- *  - Back at the top he is exactly on the street spot again and the original boy takes over.
- * His walk cycle is driven by distance walked, not time, so the legs stop when he does.
+ * The boy from the landing scene, as a scroll companion that visits checkpoints.
+ *  1. First scroll: he hops off the street (lantern raised) and floats down to the left of "How it works".
+ *  2. He stays beside that section while it is on screen.
+ *  3. He glides to "What you finish with" and hangs around, wandering slowly.
+ *  4. He walks to the "Start here" card, sits on its top edge with his legs swinging, and stays there.
+ * Scroll back up and he retraces it; at the top the original boy takes over. The checkpoints come from the
+ * real sections (measured), so they hold at any screen size. His walk cycle is driven by distance walked, so
+ * his legs stop when he does. Pair with SmoothScroll (Lenis) so the scroll position itself is continuous.
  */
-
-type Seg = { p: number; x: number; mode: "walk" | "wave" | "hop" };
-
-// Route waypoints: p is how far down the page (0..1), x is the share of the screen width.
-const ROUTE: Seg[] = [
-  { p: 0.1, x: 0.8, mode: "walk" },
-  { p: 0.2, x: 0.12, mode: "walk" }, // zigzag across the cards
-  { p: 0.3, x: 0.88, mode: "walk" },
-  { p: 0.4, x: 0.12, mode: "walk" },
-  { p: 0.58, x: 0.5, mode: "wave" }, // an S-curve down the middle
-  { p: 0.7, x: 0.15, mode: "hop" }, // three hops, side to side
-  { p: 0.8, x: 0.85, mode: "hop" },
-  { p: 0.88, x: 0.2, mode: "hop" },
-  { p: 1, x: 0.9, mode: "walk" },
-];
 
 const ss = (t: number) => {
   const c = Math.min(1, Math.max(0, t));
   return c * c * (3 - 2 * c);
 };
-
-/** Where the route puts him for a page progress p: x share (0..1) and an extra lift in px (hops). */
-function route(p: number) {
-  let prev = { p: 0.1, x: ROUTE[0].x };
-  for (const s of ROUTE) {
-    if (p <= s.p) {
-      const t = (p - prev.p) / (s.p - prev.p || 1);
-      if (s.mode === "wave") {
-        const base = prev.x + (s.x - prev.x) * ss(t);
-        return { x: Math.min(0.95, Math.max(0.05, base + 0.3 * Math.sin(t * Math.PI * 3) * Math.sin(t * Math.PI))), lift: 0 };
-      }
-      if (s.mode === "hop") {
-        // sit, then spring across: x moves over the middle of the segment, with a high arc
-        const m = ss((t - 0.15) / 0.7);
-        return { x: prev.x + (s.x - prev.x) * m, lift: 80 * Math.sin(Math.PI * m) };
-      }
-      return { x: prev.x + (s.x - prev.x) * ss(t) * 0.35 + (s.x - prev.x) * t * 0.65, lift: 0 };
-    }
-    prev = s;
-  }
-  return { x: prev.x, lift: 0 };
-}
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function ScrollBoy() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -75,40 +39,61 @@ export function ScrollBoy() {
     const heroBody = document.querySelector<SVGGElement>(".intro-child .c-body");
     const heroHead = document.querySelector<SVGGElement>(".intro-child .c-head");
     const heroLeg = document.querySelector<SVGGElement>(".intro-child .c-leg-b");
-    if (!hero || !heroBody || !heroHead || !heroLeg) return;
+    const howEl = document.getElementById("how");
+    const finEl = document.getElementById("finish");
+    const cardEl = document.querySelector<HTMLElement>("#start .glass");
+    if (!hero || !heroBody || !heroHead || !heroLeg || !howEl || !finEl || !cardEl) return;
 
     const BODY = 72; // boy height in drawing units
     let size = 1; // resting scale, set from the screen width
     let vw = window.innerWidth;
     let vh = window.innerHeight;
-    let maxScroll = 1;
     // where the original boy's feet are on the page (document coordinates) and how big he is
     let anchor = { x: 0, y: 0, scale: 1 };
+    // checkpoints, as scroll positions: T[0] arrives beside "How it works", T[1] leaves it, T[2] reaches
+    // "What you finish with", T[3] leaves it, T[4] is seated on the Start card.
+    let T = [1, 2, 3, 4, 5];
+    let gx = 40; // x of the left gutter beside "How it works"
+    let card = { x: 0, y: 0 }; // where he sits, in document coordinates (feet)
 
     const measure = () => {
       vw = window.innerWidth;
       vh = window.innerHeight;
       size = vw < 640 ? 0.8 : 1.1;
-      maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const sy = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       const b = heroBody.getBoundingClientRect();
       const h = heroHead.getBoundingClientRect();
       const l = heroLeg.getBoundingClientRect();
       if (h.height > 0 && b.width > 0) {
-        anchor = {
-          x: b.left + b.width / 2 + window.scrollX,
-          y: l.bottom + window.scrollY,
-          scale: (l.bottom - h.top) / BODY,
-        };
+        anchor = { x: b.left + b.width / 2 + window.scrollX, y: l.bottom + sy, scale: (l.bottom - h.top) / BODY };
       }
+      const how = howEl.getBoundingClientRect();
+      const fin = finEl.getBoundingClientRect();
+      const c = cardEl.getBoundingClientRect();
+      gx = Math.max(vw < 640 ? 30 : 44, how.left / 2);
+      // hip on the card's top edge, so his legs hang over the card face
+      card = { x: c.left + c.width * (vw < 640 ? 0.84 : 0.93), y: c.top + sy + 26 * size };
+      const g = vh * 0.25;
+      const t = [
+        Math.max(vh * 0.65, how.top + sy - vh * 0.85),
+        how.bottom + sy - vh * 0.65,
+        fin.top + sy - vh * 0.5,
+        fin.bottom + sy - vh * 0.75,
+        c.top + sy - vh * 0.62,
+      ];
+      for (let i = 1; i < 5; i++) t[i] = Math.max(t[i], t[i - 1] + g);
+      t[4] = Math.min(t[4], maxScroll - 2);
+      for (let i = 3; i >= 0; i--) t[i] = Math.min(t[i], t[i + 1] - g);
+      T = t;
     };
 
-    gsap.set(root, { autoAlpha: 0 });
-    gsap.set(root, { transformOrigin: "0 0" });
+    gsap.set(root, { autoAlpha: 0, transformOrigin: "0 0" });
     gsap.set([legB, legF, armB, armF], { transformOrigin: "50% 0%" });
     gsap.set(armF, { rotation: 72 });
     gsap.set(head, { transformOrigin: "50% 100%" });
-    gsap.set(squash, { transformOrigin: "0 0" });
-    gsap.set(flip, { transformOrigin: "0 0" });
+    gsap.set(squash, { svgOrigin: "0 0" });
+    gsap.set(flip, { svgOrigin: "0 0" });
 
     let active = false; // the follower is shown (page scrolled off the top)
     const cur = { x: 0, y: 0, s: 1 };
@@ -117,24 +102,53 @@ export function ScrollBoy() {
     let phase = 0;
     let facing = 1; // 1 = faces left (as drawn), -1 = faces right
     let still = 0; // seconds since he last moved
+    let sit = 0; // 0 standing/walking, 1 seated on the card
     const STRIDE = 38; // px of screen travel per full stride
 
-    const target = () => {
-      const y = window.scrollY;
-      const p = Math.min(1, y / maxScroll);
-      const r = route(p);
-      const b = ss(p / 0.1); // 0: still at the street spot, 1: on the route
-      const ax = anchor.x - window.scrollX;
-      const ay = anchor.y - y;
-      const margin = vw < 640 ? 0.1 : 0.07;
-      const rx = vw * (margin + (1 - 2 * margin) * r.x);
-      const ry = Math.min(vh - 28, Math.max(110, vh * (0.32 + 0.5 * p)));
-      return {
-        x: ax + (rx - ax) * b,
-        y: ay + (ry - ay) * b - r.lift * b,
-        s: anchor.scale + (size - anchor.scale) * b,
-        lift: r.lift * b,
-      };
+    // He strolls slowly along the lower part of the screen while "What you finish with" is shown.
+    const stroll = (time: number) => ({
+      x: vw * (0.5 + 0.38 * Math.sin(time * 0.33)),
+      y: vh * 0.8 + 6 * Math.sin(time * 1.1),
+    });
+    // He floats beside "How it works".
+    const park = (time: number) => ({ x: gx, y: vh * 0.55 + 4 * Math.sin(time * 1.6) });
+
+    const target = (s: number, time: number) => {
+      const home = { x: anchor.x - window.scrollX, y: anchor.y - s };
+      const seat = { x: card.x - window.scrollX, y: card.y - s };
+      const a = park(time);
+      const w = stroll(time);
+      let x: number, y: number, sc = size, sitW = 0;
+      if (s <= T[0]) {
+        // street -> left of "How it works": leave the street over the first part, then float straight over
+        const b = ss(s / (T[0] * 0.5));
+        const f = ss(s / T[0]);
+        const sx = lerp(home.x, a.x, f);
+        const sy2 = lerp(home.y, a.y, f);
+        x = lerp(home.x, sx, b);
+        y = lerp(home.y, sy2, b);
+        sc = lerp(anchor.scale, size, b);
+      } else if (s <= T[1]) {
+        x = a.x;
+        y = a.y;
+      } else if (s <= T[2]) {
+        const f = ss((s - T[1]) / (T[2] - T[1]));
+        x = lerp(a.x, w.x, f);
+        y = lerp(a.y, w.y, f);
+      } else if (s <= T[3]) {
+        x = w.x;
+        y = w.y;
+      } else if (s <= T[4]) {
+        const f = ss((s - T[3]) / (T[4] - T[3]));
+        x = lerp(w.x, seat.x, f);
+        y = lerp(w.y, seat.y, f);
+        sitW = ss((f - 0.7) / 0.3);
+      } else {
+        x = seat.x;
+        y = seat.y;
+        sitW = 1;
+      }
+      return { x, y, s: sc, sit: sitW, dwell: s > T[0] && s <= T[1] };
     };
 
     const show = (on: boolean) => {
@@ -170,12 +184,13 @@ export function ScrollBoy() {
         measure();
       }
       const y = window.scrollY;
-      const tg = target();
+      const time = now / 1000;
+      const tg = target(y, time);
 
       if (!active) {
         if (y > 2) {
           // first scroll: take over from the boy standing by the pole
-          cur.x = tg.x;
+          cur.x = anchor.x - window.scrollX;
           cur.y = anchor.y - y;
           cur.s = anchor.scale;
           show(true);
@@ -183,45 +198,43 @@ export function ScrollBoy() {
         } else return;
       }
 
-      // follow the scroll with a little lag, so he walks after it rather than being glued to it
-      const k = 1 - Math.exp(-dt * 6.5);
+      // follow with only a little lag: the scroll itself is already smoothed (Lenis)
+      const k = 1 - Math.exp(-dt * 12);
       const px = cur.x;
       const py = cur.y;
       cur.x += (tg.x - cur.x) * k;
       cur.y += (tg.y - cur.y) * k;
       cur.s += (tg.s - cur.s) * k;
+      sit += (tg.sit - sit) * (1 - Math.exp(-dt * 7));
       const jump = J.on ? 74 * Math.sin(Math.PI * J.t) : 0;
       const dx = cur.x - px;
       const dist = Math.hypot(dx, cur.y - py);
-      const air = tg.lift > 6 || J.on;
+      const air = J.on;
 
       // walk when moving, rest when still; amp eases so he never snaps
       const moving = dist > 0.12 * (dt * 60);
       still = moving ? 0 : still + dt;
       amp += ((moving && !air ? 1 : 0) - amp) * (1 - Math.exp(-dt * 12));
       if (moving) phase += (dist / STRIDE) * Math.PI * 2;
-      if (Math.abs(dx) > 0.35 * (dt * 60)) {
-        const f = dx > 0 ? -1 : 1;
-        if (f !== facing) {
-          facing = f;
-          gsap.to(flip, { scaleX: f, duration: 0.22, ease: "power2.inOut", overwrite: true });
-        }
+      let f = facing;
+      if (Math.abs(dx) > 0.35 * (dt * 60)) f = dx > 0 ? -1 : 1;
+      else if (tg.dwell && still > 0.5) f = -1; // parked beside the section: turn to face it
+      if (f !== facing) {
+        facing = f;
+        gsap.to(flip, { scaleX: f, duration: 0.22, ease: "power2.inOut", overwrite: true });
       }
 
       const w = Math.sin(phase) * amp;
-      if (air) {
-        // tucked legs while he is in the air
-        gsap.set(legB, { rotation: 38 });
-        gsap.set(legF, { rotation: -26 });
-        gsap.set(armB, { rotation: -60 });
-      } else {
-        gsap.set(legB, { rotation: 26 * w });
-        gsap.set(legF, { rotation: -26 * w });
-        gsap.set(armB, { rotation: -22 * w });
-      }
-      gsap.set(body, { y: -1.6 * Math.abs(Math.cos(phase)) * amp });
+      // seated: legs dangle and swing over the edge, torso still
+      const sw = Math.sin(time * 2.4);
+      const lb = air ? 38 : lerp(26 * w, 8 + 17 * sw, sit);
+      const lf = air ? -26 : lerp(-26 * w, 8 - 17 * sw, sit);
+      gsap.set(legB, { rotation: lb });
+      gsap.set(legF, { rotation: lf });
+      gsap.set(armB, { rotation: air ? -60 : lerp(-22 * w, 10, sit) });
+      gsap.set(body, { y: -1.6 * Math.abs(Math.cos(phase)) * amp * (1 - sit) });
       // standing: look about now and then
-      gsap.set(head, { rotation: still > 1.2 ? 12 * Math.sin((still - 1.2) * 1.4) : 0 });
+      gsap.set(head, { rotation: still > 1.2 && sit < 0.5 ? 12 * Math.sin((still - 1.2) * 1.4) : sit * 6 * Math.sin(time * 0.9) });
 
       gsap.set(root, { x: cur.x, y: cur.y - jump, scale: cur.s });
 
