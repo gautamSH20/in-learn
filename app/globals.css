@@ -211,54 +211,122 @@ a:focus-visible {
   padding: 0.75rem;
 }
 
-/* ---- Landing intro (see components/HeroEnter.tsx) ---------------------------------------------
-   While html[data-intro="run"] the page is dark: only the lamp and the child show. HeroEnter
-   plays the timeline and sets data-intro="done". Reduced motion never gets "run". */
+/* ---- Landing: the alley (see components/HeroEnter.tsx) ----------------------------------------
+   A dark brick wall and a wet floor. .intro-dark is a black layer with two holes cut by radial
+   masks: one around the lamp, one around the boy's lantern. While html[data-intro="run"] the page is
+   black; HeroEnter plays the timeline and sets data-intro="done". Without JS the finished scene shows. */
+.alley {
+  --sh: 440px; /* height of the lamp/boy illustration */
+  background: #000;
+}
+@media (min-width: 640px) {
+  .alley {
+    --sh: 560px;
+  }
+}
+.alley-wall {
+  background-color: #140a08;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='36'><rect width='72' height='36' fill='%23140a08'/><g fill='%2365392e'><rect x='1' y='1' width='34' height='16' rx='1'/><rect x='37' y='1' width='34' height='16' rx='1' fill='%23552f26'/><rect x='-17' y='19' width='34' height='16' rx='1' fill='%23552f26'/><rect x='19' y='19' width='34' height='16' rx='1'/><rect x='55' y='19' width='34' height='16' rx='1' fill='%23552f26'/></g></svg>");
+  background-size: 72px 36px;
+}
+.alley-floor {
+  height: calc(var(--sh) * 0.2167);
+  background: linear-gradient(180deg, #17121d 0%, #07060b 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.intro-dark {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.5; /* finished scene: a soft vignette, everything readable */
+  pointer-events: none;
+  --lv: 1;
+  --lr: 1600px;
+  --lx: 58%;
+  --ly: 35%;
+  --nv: 0;
+  --nr: 0px;
+  --nx: 0px;
+  --ny: 0px;
+  -webkit-mask-image: radial-gradient(circle at var(--lx) var(--ly), rgba(0, 0, 0, calc(1 - var(--lv) * 0.92)) 0, #000 var(--lr)), radial-gradient(circle at var(--nx) var(--ny), rgba(0, 0, 0, calc(1 - var(--nv) * 0.9)) 0, #000 var(--nr));
+  mask-image: radial-gradient(circle at var(--lx) var(--ly), rgba(0, 0, 0, calc(1 - var(--lv) * 0.92)) 0, #000 var(--lr)), radial-gradient(circle at var(--nx) var(--ny), rgba(0, 0, 0, calc(1 - var(--nv) * 0.9)) 0, #000 var(--nr));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+/* 3D block letters: stacked shadows build the depth, lit from the lamp on the right. */
+.block3d {
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  color: #fbf3da;
+  transform: perspective(1100px) rotateY(9deg);
+  transform-origin: left center;
+  filter: brightness(var(--tb, 1));
+  text-shadow:
+    1px -1px 0 rgba(255, 255, 255, 0.55),
+    calc(var(--ex, 1) * -1px) calc(var(--ex, 1) * 1px) 0 #2fb5ad,
+    calc(var(--ex, 1) * -2px) calc(var(--ex, 1) * 2px) 0 #2caba4,
+    calc(var(--ex, 1) * -3px) calc(var(--ex, 1) * 3px) 0 #29a29c,
+    calc(var(--ex, 1) * -4px) calc(var(--ex, 1) * 4px) 0 #269893,
+    calc(var(--ex, 1) * -5px) calc(var(--ex, 1) * 5px) 0 #238f8b,
+    calc(var(--ex, 1) * -6px) calc(var(--ex, 1) * 6px) 0 #218683,
+    calc(var(--ex, 1) * -7px) calc(var(--ex, 1) * 7px) 0 #1e7c7a,
+    calc(var(--ex, 1) * -8px) calc(var(--ex, 1) * 8px) 0 #1b7372,
+    calc(var(--ex, 1) * -9px) calc(var(--ex, 1) * 9px) 0 #186969,
+    calc(var(--ex, 1) * -10px) calc(var(--ex, 1) * 10px) 0 #166061,
+    calc(var(--ex, 1) * -11px) calc(var(--ex, 1) * 11px) 0 #135759,
+    calc(var(--ex, 1) * -12px) calc(var(--ex, 1) * 12px) 0 #104d50,
+    calc(var(--ex, 1) * -13px) calc(var(--ex, 1) * 13px) 0 #0d4448,
+    calc(var(--ex, 1) * -14px) calc(var(--ex, 1) * 14px) 0 #0b3b40,
+    calc(var(--ex, 1) * -38px) calc(var(--ex, 1) * 32px) 28px rgba(0, 0, 0, 0.65);
+  -webkit-box-reflect: below 4px linear-gradient(transparent 70%, rgba(255, 236, 190, 0.26));
+}
 .intro-night {
   position: fixed;
   inset: 0;
-  background: #020912;
+  background: #000;
   opacity: 0;
   pointer-events: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-intro="run"] {
-    overflow: hidden;
-  }
-  html[data-intro="run"] .intro-hide {
-    opacity: 0;
-  }
-  html[data-intro="run"] .intro-night {
-    opacity: 1;
-  }
-  html[data-intro="run"] .intro-light {
-    opacity: 0;
-  }
-  html[data-intro="run"] .intro-child {
-    opacity: 0;
-  }
-  html[data-intro="run"] .intro-sil {
-    fill: #1d4d6e;
-  }
-  /* The text is lit by a growing circle centred on the lamp (--lx/--ly, --r set by HeroEnter). */
-  html[data-intro="run"] .intro-lit {
-    --r: -220px;
-    -webkit-mask-image: radial-gradient(circle at var(--lx, 80%) var(--ly, 30%), #000 0, #000 var(--r), transparent calc(var(--r) + 220px));
-    mask-image: radial-gradient(circle at var(--lx, 80%) var(--ly, 30%), #000 0, #000 var(--r), transparent calc(var(--r) + 220px));
-  }
+.intro-skip {
+  display: none;
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
 }
-.intro-dim {
+html[data-intro="run"] {
+  overflow: hidden;
+}
+html[data-intro="run"] .intro-hide {
   opacity: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-intro="run"] .intro-dim {
-    opacity: 1;
-  }
+html[data-intro="run"] .intro-night {
+  opacity: 1;
 }
-/* On phones the scene sits under the text; feather its top edge so there is no seam. */
-@media (max-width: 639px) {
-  .hero-svg {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
-  }
+html[data-intro="run"] .intro-dark {
+  opacity: 1;
+}
+html[data-intro="run"] .intro-light,
+html[data-intro="run"] .intro-child {
+  opacity: 0;
+}
+html[data-intro="run"] .intro-sil {
+  fill: #1a4560;
+}
+html[data-intro="run"] .intro-skip {
+  display: inline-block;
+}
+/* The text is revealed by a growing circle of light centred on the lamp (--lx/--ly/--r from HeroEnter). */
+html[data-intro="run"] .intro-lit {
+  --r: -220px;
+  -webkit-mask-image: radial-gradient(circle at var(--lx, 80%) var(--ly, 30%), #000 0, #000 var(--r), transparent calc(var(--r) + 260px));
+  mask-image: radial-gradient(circle at var(--lx, 80%) var(--ly, 30%), #000 0, #000 var(--r), transparent calc(var(--r) + 260px));
+}
+/* Body copy on the brick wall needs a soft dark halo to stay readable. */
+.alley .wall-copy {
+  color: #d3e2ec;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.6);
 }

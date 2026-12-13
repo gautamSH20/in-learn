@@ -40,24 +40,28 @@ export default function Home() {
   return (
     <>
       {/* Hide the page before first paint so the landing intro starts dark (not for reduced motion). */}
+      {/* Set before first paint so the landing intro starts in the dark. */}
       <script
         dangerouslySetInnerHTML={{
-          __html:
-            'if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-intro","run")',
+          __html: 'document.documentElement.setAttribute("data-intro","run")',
         }}
       />
-      {/* Hero */}
-      <section className="relative isolate min-h-[760px] sm:min-h-[620px] overflow-hidden">
-        <div aria-hidden="true" className="intro-night" />
+      {/* Hero: a brick alley. The wall and floor are CSS; the lamp and the boy are the SVG. */}
+      <section className="alley relative isolate min-h-[780px] overflow-hidden sm:min-h-[640px]">
+        <div aria-hidden="true" className="alley-wall absolute inset-0" />
+        <div aria-hidden="true" className="alley-floor absolute inset-x-0 bottom-0" />
+        <div aria-hidden="true" className="intro-dark" />
         <HeroScene />
-        <HeroEnter className="relative mx-auto flex min-h-[760px] sm:min-h-[620px] max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
-          <p data-enter className="eyebrow">Any subject. Any level.</p>
-          <h1 data-enter className="display mt-3 text-5xl sm:text-6xl">
+        <HeroEnter className="relative mx-auto flex max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
+          <p data-enter className="eyebrow">
+            Any subject. Any level.
+          </p>
+          <h1 data-enter className="block3d mt-3 mb-16 text-[3.1rem] sm:text-[5.6rem] lg:text-[6.8rem]">
             Learn beyond
             <br />
             the textbook
           </h1>
-          <p data-enter className="muted mt-4 max-w-md">
+          <p data-enter className="wall-copy max-w-md">
             Say what you want to learn and what you want to be able to do. IN-LEARN builds your
             course from current sources on the web.
           </p>

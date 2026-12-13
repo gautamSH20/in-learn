@@ -35,21 +35,26 @@ submits, orphaned requests and write storms:
   modules are collapsible (`<details>`, first one open) with a status label; capstone checklist
   ticks are now saved in localStorage (`inlearn:checks`) and cleared when a new journey starts.
 
-## 4. Landing intro: the lamp (`components/HeroEnter.tsx`, `components/HeroScene.tsx`)
-The page starts dark. The moon and shooting star are gone; the lamp (now 1.8x bigger) is the only light.
-1. A child silhouette walks in from the right edge (leg/arm swing, body bob).
-2. It stops, winds up and kicks the lamp post; the post shakes.
-3. The lamp flickers, then settles into a steady glow.
-4. The light spreads out: a growing circle centred on the lamp lifts the darkness from the scene, reveals
-   the headline and buttons, then the header, the sections below and the footer fade in.
-- Works on phones: the scene is anchored to the right edge so the lamp stays in view, and sits under the
-  text with a feathered top edge.
-- Plays on a full page load; coming back to `/` inside the app does not replay it.
-- Scroll is locked while it plays (about 9 s).
-- `prefers-reduced-motion` (or no JS) shows the finished, lit scene instantly. On Windows, turning off
-  "Animation effects" counts as reduced motion, so the intro will not play there.
-- Mechanism: `html[data-intro="run"]` hides the page (rules in `globals.css`); the GSAP timeline runs
-  and finishes by setting `data-intro="done"`. An inline script in `app/page.tsx` sets `run` before first paint.
+## 4. Landing intro: the alley (`components/HeroEnter.tsx`, `HeroScene.tsx`, `globals.css`)
+Reworked from the first "lamp on a hill" version. The hero is now a dark brick alley.
+1. **Black.** The lamp post (just right of centre) sputters smoothly and stays dark.
+2. **The boy** walks in from the right corner holding a lit lantern; the lantern lights the wall around him.
+3. He stops, **looks up at the lamp**, looks at the post, and **kicks it**; the post shakes.
+4. The lamp flickers (smooth sine ramps, no hard strobe), then **slowly glows**. Its light grows across the wall
+   and lights the **3D block headline**; then the header, sections below and footer fade in.
+- **Alley:** brick wall and wet floor are CSS (`.alley-wall`, `.alley-floor`). `.intro-dark` is a black layer with two
+  radial-mask holes (lamp + lantern, combined with `mask-composite: intersect`); HeroEnter animates the holes.
+- **3D block letters** (`.block3d`): stacked `text-shadow` extrusion (down-left, away from the lamp), a long soft cast
+  shadow, a floor reflection (`-webkit-box-reflect`, Chromium/Safari only) and a slight perspective turn. Brightness and
+  extrusion length grow with the light.
+- **Mobile:** the illustration is a fixed-height strip centred on the lamp; the headline sits above it on the wall.
+- **Reduced motion:** the intro **ignores the OS "reduce animations" setting on purpose** (many Windows machines
+  report it on, which hid the intro). A **Skip intro** button is shown while it plays. No JS shows the finished scene.
+- Plays on a full page load only; coming back to `/` inside the app does not replay it. Scroll is locked while it plays
+  (about 17 s; Skip ends it at once).
+- Mechanism: `html[data-intro="run"]` hides the page; an inline script in `app/page.tsx` sets it before first paint;
+  the GSAP timeline ends by setting `data-intro="done"`.
+- Dev note: if styles look stale after big CSS edits, restart `npm run dev` (Turbopack served an old stylesheet once).
 
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;

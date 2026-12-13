@@ -12,7 +12,7 @@ const body = Inter({
 const display = Oswald({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -26,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${body.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <StarParallax />
+        <div aria-hidden="true" className="intro-night" />
         <header className="intro-hide mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
           <Link href="/" className="display text-xl tracking-[0.25em]">
             IN-LEARN
