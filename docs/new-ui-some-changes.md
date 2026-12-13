@@ -56,6 +56,27 @@ Reworked from the first "lamp on a hill" version. The hero is now a dark brick a
   the GSAP timeline ends by setting `data-intro="done"`.
 - Dev note: if styles look stale after big CSS edits, restart `npm run dev` (Turbopack served an old stylesheet once).
 
+## 5. Alignment fixes and design direction (taste pass)
+**Design style: night-alley noir.** Near-black warm neutrals; the lamp's amber (`--lamp`) is the key light
+(eyebrows, glow); teal is the rim light (buttons, focus, 3D letter edges). No violet anywhere.
+
+Fixes from review:
+- **Headline misaligned:** the perspective tilt and 14px extrusion pushed the 3D letters past the content edge. Tilt removed,
+  extrusion depth reduced; face now aligns with the eyebrow, paragraph and header on one left edge.
+- **Headline collided with the lamp / buttons cut off at the floor:** font size is now `clamp(2.8rem, 7vw, 6.8rem)` so it
+  stays left of the lamp at every width; the text block has bottom padding equal to the floor height, so the hero grows
+  with its content and nothing sits on the floor line.
+- **Hero fills the first screen alone** (`min-h: 100svh`) with the main button inside it; no next section peeks in.
+- **Header** now floats over the wall (hero slides under it, soft top gradient) instead of a flat navy band.
+  Cause of a vanished header along the way: the unlayered `body > * { z-index: 1 }` beat Tailwind's `z-20`; moved into
+  `@layer base`.
+- **One story, not two:** removed the starfield and cursor parallax (`StarParallax` deleted), replaced the space planet +
+  astronaut with a lit alley window (`WindowScene`), and made the page ground continuous with the hero's floor.
+- **Copy per the taste rules** (headings name a thing, buttons are verb + object, one hard fact up top): eyebrow "AI course
+  builder · any subject, any level"; paragraph states the 6-question quiz; "Learn more" -> "See how it works";
+  "Experience the extraordinary" -> "From quiz to finished course"; "See more than a syllabus shows" -> "A capstone in every part".
+- Warmer ink/muted colours (the old blue-grey read periwinkle).
+
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
   switch to the already-installed `@upstash/ratelimit`.

@@ -83,40 +83,46 @@ export function HeroScene() {
   );
 }
 
-/** Glowing planet with a small astronaut, used in the "see more" section. */
-export function PlanetScene() {
+/** A lit window in a brick wall with someone studying inside: the "capstone" section picture. */
+export function WindowScene() {
   return (
     <svg aria-hidden="true" viewBox="0 0 360 360" className="h-auto w-full max-w-sm">
       <defs>
-        <radialGradient id="planetGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="60%" stopColor="#5eead4" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#5eead4" stopOpacity="0" />
+        <pattern id="winBricks" width="36" height="18" patternUnits="userSpaceOnUse">
+          <rect width="36" height="18" fill="#140a08" />
+          <rect x="0.5" y="0.5" width="17" height="8" rx="0.5" fill="#4a2a22" />
+          <rect x="18.5" y="0.5" width="17" height="8" rx="0.5" fill="#3d231c" />
+          <rect x="-8.5" y="9.5" width="17" height="8" rx="0.5" fill="#3d231c" />
+          <rect x="9.5" y="9.5" width="17" height="8" rx="0.5" fill="#4a2a22" />
+          <rect x="27.5" y="9.5" width="17" height="8" rx="0.5" fill="#3d231c" />
+        </pattern>
+        <radialGradient id="winHalo" cx="50%" cy="45%" r="50%">
+          <stop offset="0%" stopColor="#ffd98a" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ffb866" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="planetBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2dd4bf" />
-          <stop offset="55%" stopColor="#0e7490" />
-          <stop offset="100%" stopColor="#0b3a55" />
+        <linearGradient id="winGlass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffe3a0" />
+          <stop offset="100%" stopColor="#f0a94f" />
         </linearGradient>
-        <clipPath id="planetClip">
-          <circle cx="190" cy="165" r="120" />
+        <clipPath id="winClip">
+          <path d="M112 300 V160 a68 68 0 0 1 136 0 V300 Z" />
         </clipPath>
       </defs>
-      <circle cx="190" cy="165" r="165" fill="url(#planetGlow)" />
-      <circle cx="190" cy="165" r="120" fill="url(#planetBody)" />
-      <g clipPath="url(#planetClip)" stroke="#5eead4" strokeOpacity="0.35" strokeWidth="5" fill="none">
-        <path d="M60 110 C 130 90 230 140 330 105" />
-        <path d="M60 150 C 140 130 240 180 330 148" />
-        <path d="M60 195 C 140 172 240 225 330 192" />
-        <path d="M60 240 C 140 220 240 268 330 238" />
+      <rect width="360" height="360" rx="18" fill="url(#winBricks)" />
+      <circle cx="180" cy="190" r="190" fill="url(#winHalo)" />
+      <path d="M112 300 V160 a68 68 0 0 1 136 0 V300 Z" fill="url(#winGlass)" />
+      {/* someone at a desk, reading by a lamp */}
+      <g clipPath="url(#winClip)" fill="#1a0f0b">
+        <circle cx="172" cy="232" r="15" />
+        <path d="M140 300 q4 -44 32 -44 q28 0 32 44 Z" />
+        <rect x="186" y="280" width="46" height="8" rx="2" />
+        <path d="M222 280 l8 -26 l8 0 l-4 26 Z" />
       </g>
-      <circle cx="318" cy="40" r="9" fill="#fff6cf" />
-      <circle cx="318" cy="40" r="26" fill="#fff6cf" opacity="0.2" />
-      <g fill="#03101f">
-        <circle cx="150" cy="248" r="14" />
-        <path d="M132 264 h36 l8 58 h-52 z" />
-        <rect x="134" y="318" width="12" height="30" />
-        <rect x="154" y="318" width="12" height="30" />
+      <g stroke="#2a1812" strokeWidth="6" fill="none">
+        <path d="M112 300 V160 a68 68 0 0 1 136 0 V300 Z" />
+        <path d="M180 92 V300 M112 215 H248" strokeWidth="4" />
       </g>
+      <rect x="98" y="300" width="164" height="14" rx="2" fill="#2a1812" />
     </svg>
   );
 }

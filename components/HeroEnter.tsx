@@ -110,7 +110,7 @@ export function HeroEnter({ className, children }: { className?: string; childre
         dark.style.setProperty("--nr", `${N.base > 0 ? 230 * (0.55 + 0.45 * N.breath) : 0}px`);
         // the headline gets brighter and its extrusion longer as the light reaches it
         el.style.setProperty("--tb", String(0.3 + 0.7 * L.g));
-        el.style.setProperty("--ex", String(0.2 + 0.8 * L.g));
+        el.style.setProperty("--ex", String(0.2 + 0.55 * L.g));
         gsap.set(light, { opacity: L.v });
       };
       apply();

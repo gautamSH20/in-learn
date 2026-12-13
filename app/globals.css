@@ -2,13 +2,14 @@
 
 :root {
   color-scheme: dark;
-  --bg-top: #0b2a45;
-  --bg-mid: #08192e;
-  --bg-bottom: #040d1a;
-  --ink: #e8f4f8;
-  --muted: #9db4c8;
+  --bg-top: #0a0810;
+  --bg-mid: #0c0a12;
+  --bg-bottom: #06050a;
+  --ink: #f3eee4;
+  --muted: #b9b3a8;
   --accent: #14b8a6;
   --accent-soft: #5eead4;
+  --lamp: #f2c27a; /* the warm key light */
   --panel: rgba(255, 255, 255, 0.05);
   --panel-border: rgba(94, 234, 212, 0.22);
 }
@@ -25,62 +26,18 @@ html {
 body {
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
-  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 38%, var(--bg-bottom) 100%);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
   background-attachment: fixed;
   min-height: 100vh;
   position: relative;
 }
 
-/* Two tiled layers of tiny stars at different sizes, drifting slowly. */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  /* Oversized so the layer can shift a few pixels with the cursor (see StarParallax) without showing an edge. */
-  inset: -30px;
-  pointer-events: none;
-  z-index: 0;
-  transform: translate3d(calc(var(--mx, 0) * var(--depth) * -1), calc(var(--my, 0) * var(--depth) * -1), 0);
-  will-change: transform;
-}
-/* The far layer moves least, the near layer most, so the sky has a little depth. */
-body::before {
-  --depth: 7px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><g fill='white'><circle cx='20' cy='40' r='1' opacity='.7'/><circle cx='120' cy='90' r='.8' opacity='.5'/><circle cx='220' cy='30' r='1.2' opacity='.8'/><circle cx='270' cy='160' r='.8' opacity='.5'/><circle cx='60' cy='210' r='1' opacity='.6'/><circle cx='170' cy='250' r='.8' opacity='.5'/><circle cx='240' cy='280' r='1' opacity='.7'/></g></svg>");
-  background-size: 300px 300px;
-  opacity: 0.8;
-}
-body::after {
-  --depth: 16px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><g fill='%23cfeff6'><circle cx='80' cy='120' r='1.6' opacity='.9'/><circle cx='330' cy='60' r='1.3' opacity='.7'/><circle cx='460' cy='300' r='1.6' opacity='.8'/><circle cx='200' cy='400' r='1.3' opacity='.7'/><circle cx='400' cy='470' r='1.6' opacity='.8'/></g></svg>");
-  background-size: 520px 520px;
-  animation: twinkle 6s ease-in-out infinite alternate;
-}
-@keyframes twinkle {
-  from {
-    opacity: 0.35;
+/* In the base layer so utility classes (e.g. z-20 on the header) can override it. */
+@layer base {
+  body > * {
+    position: relative;
+    z-index: 1;
   }
-  to {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-  }
-  .shooting-star {
-    display: none;
-  }
-  .btn,
-  .glass,
-  .option {
-    transition: none;
-  }
-}
-
-body > * {
-  position: relative;
-  z-index: 1;
 }
 
 /* Shared building blocks */
@@ -96,7 +53,7 @@ body > * {
   font-size: 0.8rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent-soft);
+  color: var(--lamp);
 }
 .muted {
   color: var(--muted);
@@ -261,26 +218,24 @@ a:focus-visible {
   line-height: 1.02;
   letter-spacing: 0.03em;
   color: #fbf3da;
-  transform: perspective(1100px) rotateY(9deg);
-  transform-origin: left center;
   filter: brightness(var(--tb, 1));
   text-shadow:
     1px -1px 0 rgba(255, 255, 255, 0.55),
-    calc(var(--ex, 1) * -1px) calc(var(--ex, 1) * 1px) 0 #2fb5ad,
-    calc(var(--ex, 1) * -2px) calc(var(--ex, 1) * 2px) 0 #2caba4,
-    calc(var(--ex, 1) * -3px) calc(var(--ex, 1) * 3px) 0 #29a29c,
-    calc(var(--ex, 1) * -4px) calc(var(--ex, 1) * 4px) 0 #269893,
-    calc(var(--ex, 1) * -5px) calc(var(--ex, 1) * 5px) 0 #238f8b,
-    calc(var(--ex, 1) * -6px) calc(var(--ex, 1) * 6px) 0 #218683,
-    calc(var(--ex, 1) * -7px) calc(var(--ex, 1) * 7px) 0 #1e7c7a,
-    calc(var(--ex, 1) * -8px) calc(var(--ex, 1) * 8px) 0 #1b7372,
-    calc(var(--ex, 1) * -9px) calc(var(--ex, 1) * 9px) 0 #186969,
-    calc(var(--ex, 1) * -10px) calc(var(--ex, 1) * 10px) 0 #166061,
-    calc(var(--ex, 1) * -11px) calc(var(--ex, 1) * 11px) 0 #135759,
-    calc(var(--ex, 1) * -12px) calc(var(--ex, 1) * 12px) 0 #104d50,
-    calc(var(--ex, 1) * -13px) calc(var(--ex, 1) * 13px) 0 #0d4448,
-    calc(var(--ex, 1) * -14px) calc(var(--ex, 1) * 14px) 0 #0b3b40,
-    calc(var(--ex, 1) * -38px) calc(var(--ex, 1) * 32px) 28px rgba(0, 0, 0, 0.65);
+    calc(var(--ex, 0.75) * -1px) calc(var(--ex, 0.75) * 1px) 0 #2fb5ad,
+    calc(var(--ex, 0.75) * -2px) calc(var(--ex, 0.75) * 2px) 0 #2caba4,
+    calc(var(--ex, 0.75) * -3px) calc(var(--ex, 0.75) * 3px) 0 #29a29c,
+    calc(var(--ex, 0.75) * -4px) calc(var(--ex, 0.75) * 4px) 0 #269893,
+    calc(var(--ex, 0.75) * -5px) calc(var(--ex, 0.75) * 5px) 0 #238f8b,
+    calc(var(--ex, 0.75) * -6px) calc(var(--ex, 0.75) * 6px) 0 #218683,
+    calc(var(--ex, 0.75) * -7px) calc(var(--ex, 0.75) * 7px) 0 #1e7c7a,
+    calc(var(--ex, 0.75) * -8px) calc(var(--ex, 0.75) * 8px) 0 #1b7372,
+    calc(var(--ex, 0.75) * -9px) calc(var(--ex, 0.75) * 9px) 0 #186969,
+    calc(var(--ex, 0.75) * -10px) calc(var(--ex, 0.75) * 10px) 0 #166061,
+    calc(var(--ex, 0.75) * -11px) calc(var(--ex, 0.75) * 11px) 0 #135759,
+    calc(var(--ex, 0.75) * -12px) calc(var(--ex, 0.75) * 12px) 0 #104d50,
+    calc(var(--ex, 0.75) * -13px) calc(var(--ex, 0.75) * 13px) 0 #0d4448,
+    calc(var(--ex, 0.75) * -14px) calc(var(--ex, 0.75) * 14px) 0 #0b3b40,
+    calc(var(--ex, 0.75) * -38px) calc(var(--ex, 0.75) * 32px) 28px rgba(0, 0, 0, 0.65);
   -webkit-box-reflect: below 4px linear-gradient(transparent 70%, rgba(255, 236, 190, 0.26));
 }
 .intro-night {

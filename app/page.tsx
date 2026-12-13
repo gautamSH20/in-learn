@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeroScene, PlanetScene } from "@/components/HeroScene";
+import { HeroScene, WindowScene } from "@/components/HeroScene";
 import { HeroEnter } from "@/components/HeroEnter";
 import { IntakeForm } from "@/components/IntakeForm";
 
@@ -47,30 +47,30 @@ export default function Home() {
         }}
       />
       {/* Hero: a brick alley. The wall and floor are CSS; the lamp and the boy are the SVG. */}
-      <section className="alley relative isolate min-h-[780px] overflow-hidden sm:min-h-[640px]">
+      <section className="alley relative isolate -mt-20 min-h-[max(100svh,780px)] overflow-hidden sm:min-h-[max(100svh,680px)]">
         <div aria-hidden="true" className="alley-wall absolute inset-0" />
         <div aria-hidden="true" className="alley-floor absolute inset-x-0 bottom-0" />
         <div aria-hidden="true" className="intro-dark" />
         <HeroScene />
-        <HeroEnter className="relative mx-auto flex max-w-6xl flex-col justify-start px-5 pt-10 sm:pt-16">
+        <HeroEnter className="relative mx-auto flex max-w-6xl flex-col justify-start px-5 pt-28 pb-[calc(var(--sh)*0.2167+2.5rem)] sm:pt-36">
           <p data-enter className="eyebrow">
-            Any subject. Any level.
+            AI course builder · any subject, any level
           </p>
-          <h1 data-enter className="block3d mt-3 mb-16 text-[3.1rem] sm:text-[5.6rem] lg:text-[6.8rem]">
+          <h1 data-enter className="block3d mt-3 mb-16 text-[clamp(2.8rem,7vw,6.8rem)]">
             Learn beyond
             <br />
             the textbook
           </h1>
           <p data-enter className="wall-copy max-w-md">
-            Say what you want to learn and what you want to be able to do. IN-LEARN builds your
-            course from current sources on the web.
+            Say what you want to learn and build. A 6-question quiz sets your level, then IN-LEARN
+            writes your course from current sources on the web.
           </p>
           <div data-enter className="mt-6 flex gap-3">
             <Link href="/#start" className="btn">
               Build my course
             </Link>
             <Link href="/#how" className="btn btn-ghost">
-              Learn more
+              See how it works
             </Link>
           </div>
         </HeroEnter>
@@ -80,8 +80,8 @@ export default function Home() {
       {/* Features */}
       <section id="how" className="mx-auto max-w-6xl scroll-mt-8 px-5 py-20">
         <div className="text-center">
-          <p className="eyebrow">How IN-LEARN works</p>
-          <h2 className="display mt-2 text-3xl sm:text-4xl">Experience the extraordinary</h2>
+          <p className="eyebrow">How it works</p>
+          <h2 className="display mt-2 text-3xl sm:text-4xl">From quiz to finished course</h2>
         </div>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
@@ -99,23 +99,23 @@ export default function Home() {
       {/* See more */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 md:grid-cols-2">
         <div>
-          <p className="eyebrow">Radical learning</p>
-          <h2 className="display mt-2 text-3xl sm:text-4xl">See more than a syllabus shows</h2>
+          <p className="eyebrow">What you finish with</p>
+          <h2 className="display mt-2 text-3xl sm:text-4xl">A capstone in every part</h2>
           <p className="muted mt-4 max-w-md">
             Each part ends with a capstone that fits your subject: a project to build, a case study,
             an experiment, an essay. You finish with something you made, not just something you read.
           </p>
         </div>
         <div className="flex justify-center">
-          <PlanetScene />
+          <WindowScene />
         </div>
       </section>
 
       {/* Start */}
       <section id="start" className="mx-auto max-w-2xl scroll-mt-8 px-5 py-20">
         <div className="mb-6 text-center">
-          <p className="eyebrow">Step one</p>
-          <h2 className="display mt-2 text-3xl sm:text-4xl">Tell us what you want to learn</h2>
+          <p className="eyebrow">Start here</p>
+          <h2 className="display mt-2 text-3xl sm:text-4xl">Tell us your subject and goal</h2>
         </div>
         <div className="glass p-6 sm:p-8">
           <IntakeForm />
