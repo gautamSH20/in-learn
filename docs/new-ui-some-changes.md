@@ -117,6 +117,20 @@ It is paused during the intro, touch keeps native scrolling, and the form textar
 Why: the boy is scroll-linked; a wheel moves the scroll in 100px steps, and an eased scroll keeps him continuous.
 To remove it, delete the component and its line in `app/page.tsx`.
 
+## 10. The door: "Continue to the level quiz" walks you through a door
+A closed door stands beside the "Start here" form card (above it on phones). Files: `components/DoorScene.tsx`,
+`components/DoorTransition.tsx`, `lib/door.ts`, wiring in `components/IntakeForm.tsx`, styles at the end of `globals.css`.
+- Submit: the door swings open slowly (CSS 3D leaf, GSAP) and warm light spills out while the quiz is being written.
+  If the answer is not back yet, the doorway holds and pulses.
+- When the questions arrive, the doorway grows until its light fills the screen, the route changes to `/quiz`, and a
+  page-wide light overlay (kept in the layout, so it survives the route change) fades away while the heading, topic
+  line, question and each option rise in one after another (`html[data-door="in"] .q-rise`).
+- If the request fails or the topic is refused, the door closes again and the error shows under the form.
+- Scrolling is frozen while it plays (Lenis `stop`). A "Skip animation" button (or Esc) speeds the rest up; it cannot
+  skip the wait for the questions. Going back does not replay it; the door is simply closed again.
+- It ignores the OS reduced-motion setting, like the intro, and offers Skip instead.
+- Tested in headless Chrome with `/api/quiz` stubbed (normal, slow and error cases) at 1440x900 and 390x844.
+
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
   switch to the already-installed `@upstash/ratelimit`.

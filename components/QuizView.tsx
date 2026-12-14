@@ -91,7 +91,7 @@ export function QuizView() {
   function renderQuestion(q: QuizQuestion, qi: number) {
     const isRight = answers[qi] === q.correctIndex;
     return (
-      <fieldset key={qi} className="glass space-y-2 p-4">
+      <fieldset key={qi} className="glass q-rise space-y-2 p-4" style={{ "--d": "1.3s" } as React.CSSProperties}>
         <legend className="px-1 font-medium">
           {qi + 1}. {q.question}
           {checked && (
@@ -106,7 +106,8 @@ export function QuizView() {
           return (
             <label
               key={oi}
-              className={`option ${checked ? "!cursor-default" : ""} ${
+              style={{ "--d": `${1.7 + oi * 0.22}s` } as React.CSSProperties}
+              className={`option q-rise ${checked ? "!cursor-default" : ""} ${
                 isAnswer ? "!border-emerald-300/60 !bg-emerald-400/15" : ""
               } ${isWrongPick ? "!border-rose-300/60 !bg-rose-400/15" : ""}`}
             >
@@ -132,7 +133,7 @@ export function QuizView() {
 
   return (
     <div className="space-y-6">
-      <p className="muted">
+      <p className="muted q-rise" style={{ "--d": "1s" } as React.CSSProperties}>
         Topic: <strong>{intake.topic}</strong>. Answer honestly, it is fine to guess or not know.
       </p>
 

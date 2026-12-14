@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroScene, WindowScene } from "@/components/HeroScene";
 import { HeroEnter } from "@/components/HeroEnter";
+import { DoorScene } from "@/components/DoorScene";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { IntakeForm } from "@/components/IntakeForm";
 
@@ -110,13 +111,16 @@ export default function Home() {
       </section>
 
       {/* Start */}
-      <section id="start" className="mx-auto max-w-2xl scroll-mt-8 px-5 py-20">
+      <section id="start" className="mx-auto max-w-4xl scroll-mt-8 px-5 py-20">
         <div className="mb-6 text-center">
           <p className="eyebrow">Start here</p>
           <h2 className="display mt-2 text-3xl sm:text-4xl">Tell us your subject and goal</h2>
         </div>
-        <div className="glass p-6 sm:p-8">
-          <IntakeForm />
+        <div className="grid items-end gap-8 md:grid-cols-[auto_minmax(0,1fr)]">
+          <DoorScene />
+          <div className="glass p-6 sm:p-8">
+            <IntakeForm />
+          </div>
         </div>
       </section>
       </div>

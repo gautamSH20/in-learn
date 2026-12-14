@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Oswald } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+import { DoorTransition } from "@/components/DoorTransition";
 
 const body = Inter({
   variable: "--font-body",
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <div aria-hidden="true" className="intro-night" />
+        <DoorTransition />
         {/* Sits over the hero on the home page (the hero slides up under it), so there is no flat band. */}
         <header className="intro-hide relative z-20 before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-b before:from-black/60 before:to-transparent before:content-['']">
           <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-5">

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { doorScene } from "@/lib/door";
 import { clearChecks, clearCourse, clearRequest, saveIntake, saveQuiz } from "@/lib/storage";
 
 const field = "field";
@@ -37,6 +38,11 @@ export function IntakeForm() {
     setError(null);
     setLoading(true);
     const intake = { topic, goal, hoursPerWeek, weeks };
+    // The door opens while the questions are being written.
+    const door = doorScene.get();
+    const opening = door?.open();
+    router.prefetch("/quiz");
+    let entered = false;
     try {
       const res = await fetch("/api/quiz", {
         method: "POST",
@@ -47,10 +53,12 @@ export function IntakeForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error ?? "Something went wrong. Please try again.");
+        door?.close();
         return;
       }
       if (data.refused) {
         setError(data.message);
+        door?.close();
         return;
       }
       // A new learner journey replaces any course kept in this browser.
@@ -59,8 +67,16 @@ export function IntakeForm() {
       clearRequest();
       saveIntake(intake);
       saveQuiz(data.questions);
+      // Go through the door; the quiz page fades the light out and brings the questions in slowly.
+      if (door) {
+        await opening;
+        await door.enter();
+        entered = true;
+        document.documentElement.setAttribute("data-door", "in");
+      }
       router.push("/quiz");
     } catch {
+      if (!entered) door?.close();
       // Leaving the page aborts silently; a timeout or network failure shows the error.
       if (!unmounted.current) {
         setError("Could not reach the server. Check your connection and try again.");
