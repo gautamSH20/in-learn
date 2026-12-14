@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isModuleComplete } from "@/lib/schema";
 import type { Course, Intake, Level, Module, Source, StreamEvent } from "@/lib/schema";
-import { clearRequest, loadCourse, loadRequest, saveCourse } from "@/lib/storage";
+import { clearRequest, loadChecks, loadCourse, loadRequest, saveChecks, saveCourse } from "@/lib/storage";
 
 type Status = "loading" | "running" | "idle" | "refused" | "error" | "empty";
 
@@ -20,6 +20,9 @@ export function CourseView() {
   const ctx = useRef<{ intake: Intake; level: Level; sources: Source[][] } | null>(null);
   const courseRef = useRef<Course | null>(null);
   const started = useRef(false);
+  const inFlight = useRef(false); // synchronous guard: never two streams at once
+  const abortRef = useRef<AbortController | null>(null);
+  const [checks, setChecks] = useState<Record<string, boolean>>({});
 
   const applyCourse = useCallback((next: Course) => {
     courseRef.current = next;
@@ -29,7 +32,10 @@ export function CourseView() {
   const run = useCallback(
     async (resume: boolean) => {
       const c = ctx.current;
-      if (!c) return;
+      if (!c || inFlight.current) return;
+      inFlight.current = true;
+      const controller = new AbortController();
+      abortRef.current = controller;
       setStatus("running");
       setMessage(null);
       setFailed(new Set());
@@ -91,6 +97,7 @@ export function CourseView() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
+          signal: controller.signal,
         });
         if (!res.ok || !res.body) {
           const data = await res.json().catch(() => ({}));
@@ -107,13 +114,20 @@ export function CourseView() {
             while ((nl = buf.indexOf("\n")) >= 0) {
               const line = buf.slice(0, nl).trim();
               buf = buf.slice(nl + 1);
-              if (line) handle(JSON.parse(line) as StreamEvent);
+              if (!line) continue;
+              try {
+                handle(JSON.parse(line) as StreamEvent);
+              } catch {
+                // one malformed line must not kill the rest of the stream
+              }
             }
           }
         }
       } catch {
         serverMessage ??= "The connection dropped.";
       }
+      inFlight.current = false;
+      if (controller.signal.aborted) return; // the learner left the page
 
       if (refused) {
         setMessage(serverMessage);
@@ -134,6 +148,7 @@ export function CourseView() {
     if (started.current) return; // React strict mode runs effects twice in development
     started.current = true;
 
+    setChecks(loadChecks());
     const saved = loadCourse();
     if (saved) {
       ctx.current = { intake: saved.intake, level: saved.level, sources: saved.sources };
@@ -152,17 +167,36 @@ export function CourseView() {
     setStatus("empty");
   }, [applyCourse, run]);
 
+  // Stop the stream if the learner leaves, so the server stops spending AI calls.
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   // Keep the latest course in this browser so a refresh does not lose it.
+  // Debounced: modules stream in quickly and each save writes the whole course.
+  const persist = useCallback(() => {
+    const c = courseRef.current;
+    if (!c || !ctx.current) return;
+    saveCourse({
+      intake: ctx.current.intake,
+      level: ctx.current.level,
+      course: c,
+      sources: ctx.current.sources,
+    });
+  }, []);
   useEffect(() => {
-    if (course && ctx.current) {
-      saveCourse({
-        intake: ctx.current.intake,
-        level: ctx.current.level,
-        course,
-        sources: ctx.current.sources,
-      });
-    }
-  }, [course]);
+    if (!course) return;
+    const id = setTimeout(persist, 400);
+    return () => clearTimeout(id);
+  }, [course, persist]);
+  // Flush the pending save when leaving the page so the last module is never lost.
+  useEffect(() => persist, [persist]);
+
+  function toggleCheck(key: string) {
+    setChecks((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      saveChecks(next);
+      return next;
+    });
+  }
 
   async function download(kind: "pdf" | "docx") {
     // Only download the finished course, never a half-written one.
@@ -209,8 +243,8 @@ export function CourseView() {
     return (
       <div className="space-y-4">
         {status === "running" ? (
-          <div aria-live="polite" className="space-y-1">
-            <p>Searching the web and designing your course...</p>
+          <div aria-live="polite" className="glass space-y-3 p-5">
+            <StepTracker active={0} />
             <p className="muted text-sm">
               This usually takes under a minute. The free AI tier sometimes pauses briefly to stay
               within its limits, so please keep this tab open.
@@ -288,6 +322,7 @@ export function CourseView() {
 
       {running && (
         <div role="status" aria-live="polite" className="glass space-y-2 p-4">
+          <StepTracker active={2} />
           <p className="font-medium">Your course is still being written. Please keep this page open.</p>
           <p className="muted text-sm">
             {doneCount} of {allModules.length} modules done. You can start reading the finished ones
@@ -360,6 +395,7 @@ export function CourseView() {
               module={m}
               failed={failed.has(`${p}-${i}`)}
               running={running}
+              defaultOpen={p === 0 && i === 0}
             />
           ))}
 
@@ -381,7 +417,13 @@ export function CourseView() {
                   {part.capstone.checklist!.map((c, i) => (
                     <li key={i}>
                       <label className="flex items-start gap-2">
-                        <input type="checkbox" className="mt-1" /> <span>{c}</span>
+                        <input
+                          type="checkbox"
+                          className="mt-1 accent-[var(--accent)]"
+                          checked={checks[`${p}-${i}`] ?? false}
+                          onChange={() => toggleCheck(`${p}-${i}`)}
+                        />{" "}
+                        <span>{c}</span>
                       </label>
                     </li>
                   ))}
@@ -401,23 +443,30 @@ function ModuleCard({
   module: m,
   failed,
   running,
+  defaultOpen,
 }: {
+  defaultOpen: boolean;
   index: string;
   module: Module;
   failed: boolean;
   running: boolean;
 }) {
   return (
-    <article className="glass space-y-3 p-5">
-      <div>
-        <h3 className="display text-xl">
-          {index} {m.title}
+    <details className="module glass lift space-y-3 p-5" open={defaultOpen}>
+      <summary>
+        <h3 className="display flex flex-col gap-1 text-xl sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <span>
+            {index} {m.title}
+          </span>
+          <span className="muted shrink-0 text-sm normal-case tracking-normal">
+            {isModuleComplete(m) ? "Ready" : failed ? "Failed" : running ? "Writing..." : "Pending"} · tap to open
+          </span>
         </h3>
         <p className="muted text-sm">About {m.hours} hours</p>
         <p className="mt-1">
           <strong>Goal:</strong> {m.goal}
         </p>
-      </div>
+      </summary>
 
       {isModuleComplete(m) ? (
         <>
@@ -491,6 +540,33 @@ function ModuleCard({
               : "Not written yet."}
         </p>
       )}
-    </article>
+    </details>
+  );
+}
+
+const STEPS = ["Search the web", "Design the outline", "Write each module"];
+
+/** Shows where the build is. `active` is the index of the step in progress. */
+function StepTracker({ active }: { active: number }) {
+  return (
+    <ol className="space-y-1.5" aria-label="Build progress">
+      {STEPS.map((label, i) => (
+        <li key={label} className="flex items-center gap-2 text-sm">
+          <span
+            aria-hidden="true"
+            className={`inline-flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
+              i < active
+                ? "border-[var(--accent-soft)] bg-[var(--accent-soft)] text-[#04222a]"
+                : i === active
+                  ? "animate-pulse border-[var(--accent-soft)]"
+                  : "border-white/20"
+            }`}
+          >
+            {i < active ? "✓" : i + 1}
+          </span>
+          <span className={i > active ? "muted" : ""}>{label}</span>
+        </li>
+      ))}
+    </ol>
   );
 }

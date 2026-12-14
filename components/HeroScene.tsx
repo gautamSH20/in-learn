@@ -1,148 +1,128 @@
-/** Night-sky hero illustration: moon, bare tree, lamp post, hills and a shooting star. */
+/**
+ * The alley illustration: a lamp post just right of centre and a boy with a lantern.
+ * The wall and floor are CSS (.alley-wall / .alley-floor); this is only what stands in front of them.
+ * "intro-*" and "c-*" classes are the hooks HeroEnter animates. With no JS this is the finished scene:
+ * lamp lit, boy standing by the post.
+ */
 export function HeroScene() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 1440 600"
-      preserveAspectRatio="xMidYMax slice"
-      className="absolute inset-0 h-full w-full"
+      viewBox="0 0 1000 600"
+      className="hero-svg absolute left-1/2 z-20 -translate-x-1/2 overflow-visible"
+      style={{ height: "var(--sh)", aspectRatio: "1000 / 600", bottom: "calc(var(--sh) * -0.2167)" }}
     >
       <defs>
-        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fff7d6" stopOpacity="0.55" />
-          <stop offset="45%" stopColor="#a9a2ff" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#6d5ce8" stopOpacity="0" />
-        </radialGradient>
         <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffe9a8" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#ffe9a8" stopOpacity="0" />
+          <stop offset="0%" stopColor="#fff0b8" stopOpacity="0.9" />
+          <stop offset="20%" stopColor="#ffd98a" stopOpacity="0.45" />
+          <stop offset="60%" stopColor="#ffb866" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#ffb866" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#3b2a9c" />
-          <stop offset="100%" stopColor="#1b1060" />
-        </linearGradient>
-        <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1a1058" />
-          <stop offset="100%" stopColor="#0a0626" />
-        </linearGradient>
-        <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.95" />
-        </linearGradient>
+        <radialGradient id="groundPool" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffe3a0" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#ffe3a0" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffd27a" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#ffb040" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* shooting star */}
-      <g className="shooting-star">
-        <rect x="980" y="78" width="130" height="3" rx="1.5" fill="url(#trail)" transform="rotate(28 980 78)" />
-        <circle cx="1096" cy="128" r="3.5" fill="#fff" />
+      {/* Light from the lamp: halo on the wall, a wet pool on the floor, the lit bulb. */}
+      <g className="intro-light">
+        <circle cx="650" cy="205" r="380" fill="url(#lampGlow)" />
+        <ellipse cx="650" cy="520" rx="230" ry="20" fill="url(#groundPool)" />
+        <circle className="intro-lamp-head" cx="650" cy="198" r="12" fill="#fff4c4" />
       </g>
 
-      {/* moon (shifted right so the headline has room) */}
-      <g transform="translate(380 0)">
-      <circle cx="560" cy="250" r="190" fill="url(#moonGlow)" />
-      <circle cx="560" cy="250" r="78" fill="#f6f3ff" />
-      <circle cx="535" cy="232" r="14" fill="#e3deff" opacity="0.7" />
-      <circle cx="590" cy="276" r="10" fill="#e3deff" opacity="0.6" />
-      <circle cx="580" cy="222" r="6" fill="#e3deff" opacity="0.55" />
+      {/* Lamp post. HeroEnter shakes it when the boy kicks it. */}
+      <g className="intro-lamp">
+        <g className="intro-sil">
+          <rect x="646" y="212" width="8" height="298" />
+          <rect x="636" y="203" width="28" height="11" rx="4" />
+          <rect x="640" y="498" width="20" height="12" rx="2" />
+        </g>
       </g>
 
-      {/* hills */}
-      <path d="M0 470 C 220 410 420 450 640 430 C 880 408 1080 450 1440 400 L1440 600 L0 600 Z" fill="url(#hillBack)" />
-      <path d="M0 520 C 260 480 520 515 760 500 C 1020 484 1230 520 1440 490 L1440 600 L0 600 Z" fill="url(#hillFront)" />
-
-      <g transform="translate(380 0)">
-      {/* bare tree */}
-      <g stroke="#0d0733" strokeLinecap="round" fill="none">
-        <path d="M455 505 C 452 440 458 380 462 320" strokeWidth="14" />
-        <path d="M460 400 C 430 370 400 350 372 322" strokeWidth="7" />
-        <path d="M461 360 C 492 330 520 316 552 296" strokeWidth="7" />
-        <path d="M462 322 C 462 290 470 262 468 232" strokeWidth="6" />
-        <path d="M372 322 C 352 312 338 298 324 280" strokeWidth="4" />
-        <path d="M552 296 C 572 296 590 286 608 272" strokeWidth="4" />
-        <path d="M418 358 C 400 366 384 366 366 360" strokeWidth="3.5" />
-        <path d="M498 322 C 512 340 528 346 548 346" strokeWidth="3.5" />
-      </g>
-      <g fill="#0d0733">
-        <circle cx="324" cy="278" r="3" />
-        <circle cx="608" cy="270" r="3" />
-        <circle cx="468" cy="228" r="3" />
-        <circle cx="360" cy="362" r="2.5" />
-        <circle cx="552" cy="348" r="2.5" />
-        {/* falling leaves */}
-        <ellipse cx="380" cy="430" rx="4" ry="2" transform="rotate(30 380 430)" />
-        <ellipse cx="525" cy="455" rx="4" ry="2" transform="rotate(-20 525 455)" />
-        <ellipse cx="350" cy="480" rx="4" ry="2" />
-      </g>
-
-      {/* bench */}
-      <g fill="#0d0733">
-        <rect x="220" y="488" width="70" height="6" rx="2" />
-        <rect x="224" y="470" width="62" height="5" rx="2" />
-        <rect x="228" y="494" width="4" height="14" />
-        <rect x="278" y="494" width="4" height="14" />
-      </g>
-
-      {/* lone figure */}
-      <g fill="#0d0733">
-        <circle cx="690" cy="436" r="9" />
-        <path d="M680 446 h20 l6 44 h-32 z" />
-        <rect x="683" y="488" width="6" height="20" />
-        <rect x="692" y="488" width="6" height="20" />
-      </g>
-
-      {/* lamp post */}
-      <circle cx="905" cy="318" r="62" fill="url(#lampGlow)" />
-      <g fill="#0d0733">
-        <rect x="902" y="332" width="6" height="176" />
-        <rect x="894" y="326" width="22" height="8" rx="3" />
-        <rect x="898" y="500" width="14" height="8" rx="2" />
-      </g>
-      <circle cx="905" cy="322" r="7" fill="#fff4c4" />
-
-      {/* grass tufts */}
-      <g stroke="#0d0733" strokeWidth="2" strokeLinecap="round">
-        <path d="M1010 510 l-6 -22 M1014 510 l0 -26 M1018 510 l6 -20" />
-        <path d="M1100 506 l-5 -18 M1104 506 l1 -22 M1108 506 l6 -16" />
-      </g>
+      {/* The boy, facing left, lantern in his front hand. */}
+      <g className="intro-child" transform="translate(692 510)">
+        <g transform="scale(1.5)">
+          <g className="intro-sil">
+            <g className="c-arm-b" transform="translate(0 -50)">
+              <rect x="-2.5" y="0" width="5" height="22" rx="2.5" />
+            </g>
+            <g className="c-leg-b" transform="translate(0 -26)">
+              <rect x="-3.5" y="0" width="7" height="24" rx="3" />
+              <rect x="-10" y="22" width="13" height="4" rx="2" />
+            </g>
+            <g className="c-body">
+              <rect x="-8" y="-54" width="16" height="30" rx="5" />
+              <g className="c-head">
+                <circle cx="0" cy="-62" r="8" />
+                <path d="M-7 -64 L-12.5 -60.5 L-7 -58.5 Z" />
+              </g>
+            </g>
+            <g className="c-leg-f" transform="translate(0 -26)">
+              <rect x="-3.5" y="0" width="7" height="24" rx="3" />
+              <rect x="-10" y="22" width="13" height="4" rx="2" />
+            </g>
+            {/* front arm held out, carrying the lantern */}
+            <g className="c-arm-f" transform="translate(0 -50) rotate(72)">
+              <rect x="-2.5" y="0" width="5" height="22" rx="2.5" />
+            </g>
+          </g>
+          <g transform="translate(-24 -42)">
+            <circle r="30" fill="url(#lanternGlow)" />
+            <path d="M-3 -4 q3 -5 6 0" fill="none" stroke="#caa456" strokeWidth="1.2" />
+            <rect className="c-lantern-lamp" x="-4" y="-3" width="8" height="10" rx="1.5" fill="#ffd27a" />
+          </g>
+        </g>
       </g>
     </svg>
   );
 }
 
-/** Glowing planet with a small astronaut, used in the "see more" section. */
-export function PlanetScene() {
+/** A lit window in a brick wall with someone studying inside: the "capstone" section picture. */
+export function WindowScene() {
   return (
     <svg aria-hidden="true" viewBox="0 0 360 360" className="h-auto w-full max-w-sm">
       <defs>
-        <radialGradient id="planetGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="60%" stopColor="#8fa0ff" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#8fa0ff" stopOpacity="0" />
+        <pattern id="winBricks" width="36" height="18" patternUnits="userSpaceOnUse">
+          <rect width="36" height="18" fill="#140a08" />
+          <rect x="0.5" y="0.5" width="17" height="8" rx="0.5" fill="#4a2a22" />
+          <rect x="18.5" y="0.5" width="17" height="8" rx="0.5" fill="#3d231c" />
+          <rect x="-8.5" y="9.5" width="17" height="8" rx="0.5" fill="#3d231c" />
+          <rect x="9.5" y="9.5" width="17" height="8" rx="0.5" fill="#4a2a22" />
+          <rect x="27.5" y="9.5" width="17" height="8" rx="0.5" fill="#3d231c" />
+        </pattern>
+        <radialGradient id="winHalo" cx="50%" cy="45%" r="50%">
+          <stop offset="0%" stopColor="#ffd98a" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ffb866" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="planetBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#6c6bd6" />
-          <stop offset="55%" stopColor="#3e3a9e" />
-          <stop offset="100%" stopColor="#241d6b" />
+        <linearGradient id="winGlass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffe3a0" />
+          <stop offset="100%" stopColor="#f0a94f" />
         </linearGradient>
-        <clipPath id="planetClip">
-          <circle cx="190" cy="165" r="120" />
+        <clipPath id="winClip">
+          <path d="M112 300 V160 a68 68 0 0 1 136 0 V300 Z" />
         </clipPath>
       </defs>
-      <circle cx="190" cy="165" r="165" fill="url(#planetGlow)" />
-      <circle cx="190" cy="165" r="120" fill="url(#planetBody)" />
-      <g clipPath="url(#planetClip)" stroke="#8d8cf0" strokeOpacity="0.35" strokeWidth="5" fill="none">
-        <path d="M60 110 C 130 90 230 140 330 105" />
-        <path d="M60 150 C 140 130 240 180 330 148" />
-        <path d="M60 195 C 140 172 240 225 330 192" />
-        <path d="M60 240 C 140 220 240 268 330 238" />
+      <rect width="360" height="360" rx="18" fill="url(#winBricks)" />
+      <circle cx="180" cy="190" r="190" fill="url(#winHalo)" />
+      <path d="M112 300 V160 a68 68 0 0 1 136 0 V300 Z" fill="url(#winGlass)" />
+      {/* someone at a desk, reading by a lamp */}
+      <g clipPath="url(#winClip)" fill="#1a0f0b">
+        <circle cx="172" cy="232" r="15" />
+        <path d="M140 300 q4 -44 32 -44 q28 0 32 44 Z" />
+        <rect x="186" y="280" width="46" height="8" rx="2" />
+        <path d="M222 280 l8 -26 l8 0 l-4 26 Z" />
       </g>
-      <circle cx="318" cy="40" r="9" fill="#fff6cf" />
-      <circle cx="318" cy="40" r="26" fill="#fff6cf" opacity="0.2" />
-      <g fill="#0d0733">
-        <circle cx="150" cy="248" r="14" />
-        <path d="M132 264 h36 l8 58 h-52 z" />
-        <rect x="134" y="318" width="12" height="30" />
-        <rect x="154" y="318" width="12" height="30" />
+      <g stroke="#2a1812" strokeWidth="6" fill="none">
+        <path d="M112 300 V160 a68 68 0 0 1 136 0 V300 Z" />
+        <path d="M180 92 V300 M112 215 H248" strokeWidth="4" />
       </g>
+      <rect x="98" y="300" width="164" height="14" rx="2" fill="#2a1812" />
     </svg>
   );
 }
