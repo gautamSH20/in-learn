@@ -91,8 +91,8 @@ export function QuizView() {
   function renderQuestion(q: QuizQuestion, qi: number) {
     const isRight = answers[qi] === q.correctIndex;
     return (
-      <fieldset key={qi} className="glass q-rise space-y-2 p-4" style={{ "--d": "1.3s" } as React.CSSProperties}>
-        <legend className="px-1 font-medium">
+      <fieldset key={qi} className="glass q-rise space-y-2 p-4 [&>legend+label]:clear-both" style={{ "--d": "1.3s" } as React.CSSProperties}>
+        <legend className="float-left mb-2 w-full px-0 font-medium">
           {qi + 1}. {q.question}
           {checked && (
             <span className={`ml-2 text-sm ${isRight ? "text-emerald-300" : "text-rose-300"}`}>

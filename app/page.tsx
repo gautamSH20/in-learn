@@ -58,7 +58,7 @@ export default function Home() {
             <br />
             the textbook
           </h1>
-          <p data-enter className="wall-copy max-w-[14.5rem] text-sm sm:max-w-[min(28rem,48vw)] sm:text-base">
+          <p data-enter className="wall-copy max-w-[12rem] text-sm min-[360px]:max-w-[14.5rem] sm:max-w-[min(28rem,48vw)] sm:text-base">
             Say what you want to learn and build. A 6-question quiz sets your level, then IN-LEARN
             writes your course from current sources on the web.
           </p>

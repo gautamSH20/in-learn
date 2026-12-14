@@ -288,6 +288,9 @@ html[data-intro="run"] .intro-lit {
 /* Phones: compact hero buttons so the whole scene (pole, street, boy) fits on the first screen. */
 @media (max-width: 639px) {
   .hero-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     padding: 0.5rem 1rem;
     font-size: 0.75rem;
   }

@@ -132,6 +132,15 @@ A closed door stands beside the "Start here" form card (above it on phones). Fil
 - Tested in headless Chrome with `/api/quiz` stubbed (normal, slow and error cases) at 1440x900 and 390x844.
 - Browser Back from the quiz: the door is shown open (as you left it) and swings shut after a short pause; the Skip button is hidden again.
 
+## 11. Mobile and tap-target pass
+Audited home, quiz and course in headless Chrome at 320, 360, 390, 412, 768, 1024 and 1440 wide: no horizontal overflow
+anywhere. Fixed what the audit found:
+- Tap targets under 44px: header logo and "How it works" link, and the compact hero buttons on phones, are now at least 44px tall.
+- Quiz: a long question no longer runs over the card's top border (the legend is now a normal block inside the card).
+- Course: the "Ready · tap to open" tag stacks under the module title on phones instead of squeezing into a sliver.
+- Home hero at 320px wide: the paragraph is narrower so it stays clear of the lamp pole.
+Known and left alone: on a 568px-tall phone the lamp base sits below the first screen (the hero is a minimum of 680px).
+
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
   switch to the already-installed `@upstash/ratelimit`.

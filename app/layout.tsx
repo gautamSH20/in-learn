@@ -39,11 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Sits over the hero on the home page (the hero slides up under it), so there is no flat band. */}
         <header className="intro-hide relative z-20 before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-b before:from-black/60 before:to-transparent before:content-['']">
           <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-5">
-            <Link href="/" className="display text-xl tracking-[0.25em]">
+            <Link href="/" className="display inline-flex min-h-11 items-center text-xl tracking-[0.25em]">
               IN-LEARN
             </Link>
             <nav className="flex items-center gap-6 text-sm">
-              <Link href="/#how" className="muted hidden hover:text-white sm:inline">
+              <Link href="/#how" className="muted hidden min-h-11 items-center hover:text-white sm:inline-flex">
                 How it works
               </Link>
               <Link href="/#start" className="btn btn-ghost">

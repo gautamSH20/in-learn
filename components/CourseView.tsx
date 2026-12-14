@@ -454,11 +454,11 @@ function ModuleCard({
   return (
     <details className="module glass lift space-y-3 p-5" open={defaultOpen}>
       <summary>
-        <h3 className="display flex items-center justify-between gap-3 text-xl">
+        <h3 className="display flex flex-col gap-1 text-xl sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <span>
             {index} {m.title}
           </span>
-          <span className="muted text-sm normal-case tracking-normal">
+          <span className="muted shrink-0 text-sm normal-case tracking-normal">
             {isModuleComplete(m) ? "Ready" : failed ? "Failed" : running ? "Writing..." : "Pending"} · tap to open
           </span>
         </h3>
