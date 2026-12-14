@@ -1,7 +1,7 @@
 "use client";
 
 import { gsap } from "gsap";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { coverFrom, doorScene, smooth } from "@/lib/door";
 
 /**
@@ -15,7 +15,7 @@ export function DoorScene() {
   const root = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
     const q = <T extends Element = HTMLElement>(s: string) => el.querySelector<T>(s)!;
@@ -37,6 +37,34 @@ export function DoorScene() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") tl?.timeScale(5);
     };
+
+    // Coming back from the quiz (browser Back, or a restored page): the door is still open and zoomed from the
+    // trip through it. Put it back to that pose and let it swing shut, slowly.
+    const KEY = "door-entered";
+    const settle = () => {
+      if (!sessionStorage.getItem(KEY)) return;
+      pulse?.kill();
+      tl?.kill();
+      gsap.killTweensOf([frame, leaf, room, spill]);
+      document.documentElement.removeAttribute("data-door");
+      document.documentElement.style.overflow = "";
+      setPlaying(false);
+      smooth.lenis?.start();
+      gsap.set(frame, { scale: 1 });
+      gsap.set(leaf, { rotationY: 76 });
+      gsap.set(room, { opacity: 1 });
+      gsap.set(spill, { opacity: 1, scaleX: 1.35 });
+      tl = gsap
+        .timeline({ delay: 0.6, onComplete: () => sessionStorage.removeItem(KEY) })
+        .to(leaf, { rotationY: 0, duration: 1.6, ease: "power2.inOut" })
+        .to(room, { opacity: 0.2, duration: 1.6, ease: "sine.inOut" }, 0)
+        .to(spill, { opacity: 0.25, scaleX: 1, duration: 1.6, ease: "sine.inOut" }, 0);
+    };
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) settle();
+    };
+    window.addEventListener("pageshow", onShow);
+    settle();
 
     doorScene.set({
       open() {
@@ -79,6 +107,7 @@ export function DoorScene() {
           gsap.to(frame, { scale: 2.1, duration: 1.4, ease: "power2.in" });
           coverFrom(cx, cy, 1.3).eventCallback("onComplete", () => {
             window.removeEventListener("keydown", onKey);
+            sessionStorage.setItem(KEY, "1");
             document.documentElement.style.overflow = "";
             smooth.lenis?.start();
             resolve();
@@ -92,6 +121,7 @@ export function DoorScene() {
     return () => {
       doorScene.set(null);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pageshow", onShow);
       pulse?.kill();
       tl?.kill();
       gsap.killTweensOf([frame, leaf, room, spill, handle]);

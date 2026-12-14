@@ -130,6 +130,7 @@ A closed door stands beside the "Start here" form card (above it on phones). Fil
   skip the wait for the questions. Going back does not replay it; the door is simply closed again.
 - It ignores the OS reduced-motion setting, like the intro, and offers Skip instead.
 - Tested in headless Chrome with `/api/quiz` stubbed (normal, slow and error cases) at 1440x900 and 390x844.
+- Browser Back from the quiz: the door is shown open (as you left it) and swings shut after a short pause; the Skip button is hidden again.
 
 ## Not done (suggested next)
 - Rate limiting is still check-then-count (`lib/ratelimit.ts`) and trusts `x-forwarded-for`;
